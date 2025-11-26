@@ -1,0 +1,107 @@
+<div class="container-vols">
+  <!-- En-tête avec les périodes -->
+  <div class="periodes-header" *ngIf="periodes && periodes.length > 0">
+    <h3>Vols disponibles pour votre période</h3>
+    <div class="liste-periodes">
+      <div *ngFor="let periode of periodes" 
+           class="carte-periode"
+           [class.moins-cher]="periode.moinsCher"
+           [class.recommande]="periode.recommande">
+        <div class="dates-periode">
+          {{ formaterDate(periode.dateAller) }} – {{ formaterDate(periode.dateRetour) }}
+        </div>
+        <div class="prix-periode">
+          {{ formaterPrix(periode.prix) }} €
+        </div>
+        <div class="labels-periode">
+          <span *ngIf="periode.moinsCher" class="label moins-cher">Moins cher</span>
+          <span *ngIf="periode.recommande" class="label recommande">Recommandé</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Résumé de la recherche -->
+  <div class="resume-recherche" *ngIf="criteres">
+    <h2>{{ criteres.depart }} → {{ criteres.arrivee }}</h2>
+    <p>{{ formaterDate(criteres.dateAller) }} - {{ formaterDate(criteres.dateRetour) }} • {{ criteres.passagers }} passager(s) • {{ criteres.classe }}</p>
+  </div>
+
+  <!-- Liste des vols -->
+  <div class="liste-vols">
+    <div *ngIf="chargement" class="chargement">
+      <div class="spinner"></div>
+      <p>Recherche de vols en cours...</p>
+    </div>
+
+    <div *ngIf="!chargement && volsFiltres.length === 0" class="aucun-resultat">
+      <h3>Aucun vol trouvé</h3>
+      <p>Aucun vol disponible pour vos critères de recherche.</p>
+    </div>
+
+    <div *ngFor="let vol of volsFiltres" class="carte-vol">
+      <!-- En-tête de la carte -->
+      <div class="en-tete-vol">
+        <div class="info-compagnie">
+          <span class="nom-compagnie">{{ vol.compagnie }}</span>
+          <span *ngIf="vol.alliance" class="alliance">{{ vol.alliance }}</span>
+          <span *ngIf="vol.partageCode" class="partage-code">Vol en partage de code</span>
+        </div>
+        <div class="prix-vol">
+          <span class="montant">{{ formaterPrix(vol.prix) }} €</span>
+          <span class="type-prix">Aller-retour</span>
+        </div>
+      </div>
+
+      <!-- Détails du vol -->
+      <div class="details-vol">
+        <!-- Départ -->
+        <div class="horaire">
+          <div class="heure">{{ vol.depart.heure }}</div>
+          <div class="aeroport">{{ vol.depart.aeroport }} T{{ vol.depart.terminal }}</div>
+          <div class="ville">{{ vol.depart.ville }}</div>
+        </div>
+
+        <!-- Durée et escales -->
+        <div class="duree-escales">
+          <div class="duree">{{ obtenirDureeFormatee(vol.duree) }}</div>
+          <div class="ligne-temps">
+            <div class="point"></div>
+            <div class="ligne" [class.direct]="vol.direct"></div>
+            <div class="point"></div>
+          </div>
+          <div class="type-vol">
+            <span *ngIf="vol.direct" class="direct">Direct</span>
+            <span *ngIf="!vol.direct" class="avec-escale">{{ vol.escales }} escale(s)</span>
+          </div>
+        </div>
+
+        <!-- Arrivée -->
+        <div class="horaire">
+          <div class="heure">{{ vol.arrivee.heure }}</div>
+          <div class="aeroport">{{ vol.arrivee.aeroport }} T{{ vol.arrivee.terminal }}</div>
+          <div class="ville">{{ vol.arrivee.ville }}</div>
+        </div>
+      </div>
+
+      <!-- Caractéristiques du vol -->
+      <div class="caracteristiques-vol">
+        <span class="bagage" [class.inclus]="vol.bagage.main || vol.bagage.soute">
+          {{ obtenirLabelBagage(vol) }}
+        </span>
+        <span class="co2" *ngIf="vol.emissionCO2 > 0">
+          -{{ obtenirPourcentageCO2(vol) }}% de CO₂
+        </span>
+        <span *ngIf="vol.recommande" class="recommandation">Recommandé</span>
+        <span *ngIf="vol.moinsCher" class="moins-cher">Moins cher</span>
+      </div>
+
+      <!-- Bouton de sélection -->
+      <div class="actions-vol">
+        <button class="btn-selectionner" (click)="selectionnerVol(vol)">
+          Choisir
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
