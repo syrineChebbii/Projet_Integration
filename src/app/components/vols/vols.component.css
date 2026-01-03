@@ -1,0 +1,409 @@
+.container-vols {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* En-tête des périodes */
+.periodes-header {
+  margin-bottom: 30px;
+  padding: 20px;
+  background: #f8f9fa;
+  border-radius: 8px;
+}
+
+.periodes-header h3 {
+  margin-bottom: 15px;
+  color: #333;
+  font-size: 1.2rem;
+}
+
+.liste-periodes {
+  display: flex;
+  gap: 15px;
+  overflow-x: auto;
+  padding: 10px 0;
+}
+
+.carte-periode {
+  min-width: 180px;
+  padding: 15px;
+  border: 2px solid #e9ecef;
+  border-radius: 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: white;
+}
+
+.carte-periode:hover {
+  border-color: #007bff;
+}
+
+.carte-periode.moins-cher {
+  border-color: #28a745;
+  background: #f8fff9;
+}
+
+.carte-periode.recommande {
+  border-color: #007bff;
+  background: #f8fbff;
+}
+
+.dates-periode {
+  font-size: 14px;
+  color: #495057;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.prix-periode {
+  font-size: 18px;
+  font-weight: bold;
+  color: #212529;
+  margin-bottom: 8px;
+}
+
+.labels-periode {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 12px;
+  color: white;
+  font-weight: 500;
+}
+
+.label.moins-cher {
+  background: #28a745;
+}
+
+.label.recommande {
+  background: #007bff;
+}
+
+/* Résumé recherche */
+.resume-recherche {
+  margin-bottom: 30px;
+  padding: 20px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 10px;
+  color: white;
+}
+
+.resume-recherche h2 {
+  margin: 0 0 8px 0;
+  font-size: 1.5rem;
+}
+
+.resume-recherche p {
+  margin: 0;
+  opacity: 0.9;
+}
+
+/* Liste des vols */
+.liste-vols {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Carte de vol */
+.carte-vol {
+  border: 1px solid #e9ecef;
+  border-radius: 12px;
+  padding: 20px;
+  background: white;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.carte-vol:hover {
+  box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  transform: translateY(-2px);
+}
+
+/* En-tête vol */
+.en-tete-vol {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+
+.info-compagnie {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.nom-compagnie {
+  font-size: 16px;
+  font-weight: bold;
+  color: #212529;
+}
+
+.alliance, .partage-code {
+  font-size: 12px;
+  color: #6c757d;
+  background: #f8f9fa;
+  padding: 2px 8px;
+  border-radius: 4px;
+  display: inline-block;
+  width: fit-content;
+}
+
+.prix-vol {
+  text-align: right;
+}
+
+.montant {
+  font-size: 24px;
+  font-weight: bold;
+  color: #007bff;
+  display: block;
+}
+
+.type-prix {
+  font-size: 12px;
+  color: #6c757d;
+}
+
+/* Détails vol */
+.details-vol {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  padding: 15px 0;
+  border-top: 1px solid #f1f3f4;
+  border-bottom: 1px solid #f1f3f4;
+}
+
+.horaire {
+  text-align: center;
+  flex: 1;
+}
+
+.heure {
+  font-size: 20px;
+  font-weight: bold;
+  color: #212529;
+  margin-bottom: 5px;
+}
+
+.aeroport {
+  font-size: 14px;
+  color: #495057;
+  margin-bottom: 2px;
+  font-weight: 500;
+}
+
+.ville {
+  font-size: 12px;
+  color: #6c757d;
+}
+
+/* Durée et escales */
+.duree-escales {
+  flex: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 20px;
+}
+
+.duree {
+  font-size: 14px;
+  color: #495057;
+  margin-bottom: 10px;
+  font-weight: 500;
+}
+
+.ligne-temps {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 5px;
+}
+
+.point {
+  width: 8px;
+  height: 8px;
+  background: #007bff;
+  border-radius: 50%;
+}
+
+.ligne {
+  flex: 1;
+  height: 2px;
+  background: #dee2e6;
+  margin: 0 5px;
+}
+
+.ligne.direct {
+  background: #007bff;
+}
+
+.type-vol {
+  font-size: 12px;
+  color: #6c757d;
+}
+
+.direct {
+  color: #28a745;
+  font-weight: 500;
+}
+
+.avec-escale {
+  color: #ffc107;
+  font-weight: 500;
+}
+
+/* Caractéristiques */
+.caracteristiques-vol {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+  flex-wrap: wrap;
+}
+
+.bagage, .co2, .recommandation, .moins-cher {
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+.bagage.inclus {
+  background: #e7f3ff;
+  color: #007bff;
+  border: 1px solid #b3d9ff;
+}
+
+.co2 {
+  background: #e8f5e8;
+  color: #28a745;
+  border: 1px solid #b8e0b8;
+}
+
+.recommandation {
+  background: #fff3cd;
+  color: #856404;
+  border: 1px solid #ffeaa7;
+}
+
+.moins-cher {
+  background: #d4edda;
+  color: #155724;
+  border: 1px solid #c3e6cb;
+}
+
+/* Actions */
+.actions-vol {
+  text-align: right;
+}
+
+.btn-selectionner {
+  background: #007bff;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-selectionner:hover {
+  background: #0056b3;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0,123,255,0.3);
+}
+
+/* États */
+.chargement {
+  text-align: center;
+  padding: 60px 20px;
+  color: #6c757d;
+}
+
+.spinner {
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #007bff;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 20px;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.aucun-resultat {
+  text-align: center;
+  padding: 60px 20px;
+  color: #6c757d;
+  background: #f8f9fa;
+  border-radius: 10px;
+}
+
+.aucun-resultat h3 {
+  color: #495057;
+  margin-bottom: 10px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .container-vols {
+    padding: 10px;
+  }
+  
+  .details-vol {
+    flex-direction: column;
+    gap: 15px;
+    text-align: center;
+  }
+  
+  .duree-escales {
+    margin: 10px 0;
+    order: -1;
+  }
+  
+  .en-tete-vol {
+    flex-direction: column;
+    gap: 15px;
+  }
+  
+  .prix-vol {
+    text-align: left;
+    width: 100%;
+  }
+  
+  .caracteristiques-vol {
+    justify-content: center;
+  }
+  
+  .actions-vol {
+    text-align: center;
+  }
+  
+  .liste-periodes {
+    flex-direction: column;
+  }
+  
+  .carte-periode {
+    min-width: auto;
+  }
+}

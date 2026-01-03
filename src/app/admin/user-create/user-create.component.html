@@ -1,0 +1,566 @@
+<div class="admin-container">
+  <!-- Header -->
+  <header class="admin-header">
+    <div class="header-content">
+      <h1><i class="fas fa-user-plus"></i> Ajouter un utilisateur</h1>
+      <p>Créez un nouveau compte utilisateur pour votre plateforme</p>
+    </div>
+    <button class="back-btn" routerLink="/admin/users">
+      <i class="fas fa-arrow-left"></i> Retour
+    </button>
+  </header>
+
+  <!-- Formulaire -->
+  <div class="admin-content">
+    <div class="form-container">
+      <form (ngSubmit)="createUser()" class="user-form">
+
+        <!-- Section Informations personnelles -->
+        <div class="form-section">
+          <div class="section-header">
+            <i class="fas fa-user-circle"></i>
+            <h3>Informations personnelles</h3>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="nom">
+                <i class="fas fa-user"></i> Nom *
+              </label>
+              <input
+                type="text"
+                id="nom"
+                [(ngModel)]="user.nom"
+                name="nom"
+                placeholder="Entrez le nom"
+                required
+                class="form-input"
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="prenom">
+                <i class="fas fa-user"></i> Prénom *
+              </label>
+              <input
+                type="text"
+                id="prenom"
+                [(ngModel)]="user.prenom"
+                name="prenom"
+                placeholder="Entrez le prénom"
+                required
+                class="form-input"
+              >
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="sexe">
+              <i class="fas fa-venus-mars"></i> Genre
+            </label>
+            <select
+              id="sexe"
+              [(ngModel)]="user.sexe"
+              name="sexe"
+              class="form-select"
+            >
+              <option value="" disabled selected>Sélectionnez le genre</option>
+              <option value="HOMME">Homme</option>
+              <option value="FEMME">Femme</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Section Compte -->
+        <div class="form-section">
+          <div class="section-header">
+            <i class="fas fa-lock"></i>
+            <h3>Informations du compte</h3>
+          </div>
+
+          <div class="form-group">
+            <label for="email">
+              <i class="fas fa-envelope"></i> Email *
+            </label>
+            <input
+              type="email"
+              id="email"
+              [(ngModel)]="user.email"
+              name="email"
+              placeholder="exemple@domaine.com"
+              required
+              class="form-input"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="motDePasse">
+              <i class="fas fa-key"></i> Mot de passe *
+            </label>
+            <div class="password-input">
+              <input
+                [type]="showPassword ? 'text' : 'password'"
+                id="motDePasse"
+                [(ngModel)]="user.motDePasse"
+                name="motDePasse"
+                placeholder="Entrez un mot de passe sécurisé"
+                required
+                minlength="8"
+                pattern="^(?=.*[A-Za-z])(?=.*\d).{8,}$"
+                class="form-input"
+              >
+
+
+              <button
+                type="button"
+                class="toggle-password"
+                (click)="showPassword = !showPassword"
+              >
+                <i [class]="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+              </button>
+            </div>
+            <p class="password-hint">
+              <i class="fas fa-info-circle"></i> Minimum 8 caractères avec lettres et chiffres
+            </p>
+          </div>
+        </div>
+
+        <!-- Section Rôle -->
+        <div class="form-section">
+          <div class="section-header">
+            <i class="fas fa-user-tag"></i>
+            <h3>Rôle et permissions</h3>
+          </div>
+
+          <div class="form-group">
+            <label>
+              <i class="fas fa-shield-alt"></i> Rôle utilisateur *
+            </label>
+            <div class="role-options">
+              <div class="role-option">
+                <input
+                  type="radio"
+                  id="role_user"
+                  [(ngModel)]="user.role"
+                  name="role"
+                  value="ROLE_USER"
+                  class="role-radio"
+                >
+                <label for="role_user" class="role-label">
+                  <div class="role-icon user-role">
+                    <i class="fas fa-user"></i>
+                  </div>
+                  <div class="role-info">
+                    <h4>Utilisateur</h4>
+                    <p>Accès standard aux fonctionnalités</p>
+                  </div>
+                </label>
+              </div>
+
+              <div class="role-option">
+                <input
+                  type="radio"
+                  id="role_admin"
+                  [(ngModel)]="user.role"
+                  name="role"
+                  value="ROLE_ADMIN"
+                  class="role-radio"
+                >
+                <label for="role_admin" class="role-label">
+                  <div class="role-icon admin-role">
+                    <i class="fas fa-user-shield"></i>
+                  </div>
+                  <div class="role-info">
+                    <h4>Administrateur</h4>
+                    <p>Accès complet à toutes les fonctionnalités</p>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions du formulaire -->
+        <div class="form-actions">
+          <button
+            type="button"
+            class="action-btn cancel-btn"
+            routerLink="/admin/users"
+          >
+            <i class="fas fa-times"></i>
+            Annuler
+          </button>
+
+          <button
+            type="submit"
+            class="action-btn submit-btn"
+            [disabled]="!user.nom || !user.prenom || !user.email || !user.motDePasse"
+          >
+            <i class="fas fa-plus"></i>
+            Créer l'utilisateur
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Styles généraux */
+  .admin-container {
+    min-height: 100vh;
+    background: #f8f9fa;
+    font-family: 'Poppins', sans-serif;
+    padding: 20px;
+  }
+
+  /* Header amélioré */
+  .admin-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 30px;
+    color: white;
+    border-radius: 15px;
+    margin-bottom: 30px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .header-content {
+    flex: 1;
+  }
+
+  .admin-header h1 {
+    margin: 0 0 10px 0;
+    font-size: 2.2rem;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .admin-header p {
+    margin: 0;
+    opacity: 0.9;
+    font-size: 1rem;
+  }
+
+  .back-btn {
+    background: rgba(255, 255, 255, 0.2);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 25px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+  }
+
+  .back-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: translateX(-5px);
+  }
+
+  /* Contenu principal */
+  .admin-content {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  /* Conteneur du formulaire */
+  .form-container {
+    background: white;
+    border-radius: 15px;
+    padding: 30px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  }
+
+  /* Sections du formulaire */
+  .form-section {
+    margin-bottom: 30px;
+    padding-bottom: 25px;
+    border-bottom: 2px solid #f0f0f0;
+  }
+
+  .form-section:last-child {
+    border-bottom: none;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+  }
+
+  .section-header i {
+    color: #667eea;
+    font-size: 1.5rem;
+  }
+
+  .section-header h3 {
+    margin: 0;
+    color: #2c3e50;
+    font-size: 1.3rem;
+  }
+
+  /* Grille des champs */
+  .form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+
+  /* Groupes de formulaire */
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  .form-group label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #2c3e50;
+  }
+
+  .form-group label i {
+    color: #667eea;
+  }
+
+  /* Inputs */
+  .form-input, .form-select {
+    width: 100%;
+    padding: 12px 15px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-family: 'Poppins', sans-serif;
+    transition: all 0.3s ease;
+    background: #f8f9fa;
+  }
+
+  .form-input:focus, .form-select:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    background: white;
+  }
+
+  .form-input::placeholder {
+    color: #999;
+  }
+
+  /* Champ mot de passe */
+  .password-input {
+    position: relative;
+  }
+
+  .toggle-password {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #666;
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 5px;
+  }
+
+  .password-hint {
+    margin-top: 5px;
+    font-size: 0.85rem;
+    color: #666;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .password-hint i {
+    color: #667eea;
+  }
+
+  /* Options de rôle */
+  .role-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 15px;
+  }
+
+  .role-option {
+    position: relative;
+  }
+
+  .role-radio {
+    display: none;
+  }
+
+  .role-label {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: #f8f9fa;
+  }
+
+  .role-radio:checked + .role-label {
+    border-color: #667eea;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+  }
+
+  .role-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+  }
+
+  .user-role {
+    background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+    color: white;
+  }
+
+  .admin-role {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+  }
+
+  .role-info h4 {
+    margin: 0 0 5px 0;
+    color: #2c3e50;
+  }
+
+  .role-info p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #666;
+  }
+
+  /* Actions du formulaire */
+  .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+    margin-top: 30px;
+    padding-top: 25px;
+    border-top: 2px solid #f0f0f0;
+  }
+
+  .action-btn {
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    padding: 12px 25px;
+    gap: 10px;
+    font-weight: 500;
+    min-width: 150px;
+  }
+
+  .cancel-btn {
+    background: #f8f9fa;
+    color: #666;
+    border: 2px solid #e0e0e0;
+  }
+
+  .cancel-btn:hover {
+    background: #e9ecef;
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  }
+
+  .submit-btn {
+    background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+    color: white;
+  }
+
+  .submit-btn:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    opacity: 0.9;
+  }
+
+  .submit-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* Validation */
+  .form-input.ng-invalid.ng-touched {
+    border-color: #F44336;
+  }
+
+  .required-star {
+    color: #F44336;
+    margin-left: 3px;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .admin-header {
+      flex-direction: column;
+      gap: 20px;
+      text-align: center;
+    }
+
+    .admin-header h1 {
+      flex-direction: column;
+      gap: 10px;
+      font-size: 1.8rem;
+    }
+
+    .form-container {
+      padding: 20px;
+    }
+
+    .form-row,
+    .role-options {
+      grid-template-columns: 1fr;
+    }
+
+    .form-actions {
+      flex-direction: column;
+    }
+
+    .action-btn {
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .admin-container {
+      padding: 10px;
+    }
+
+    .admin-header {
+      padding: 20px;
+    }
+
+    .role-label {
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .role-info {
+      text-align: center;
+    }
+  }
+</style>

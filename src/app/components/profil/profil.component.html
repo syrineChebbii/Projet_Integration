@@ -1,0 +1,45 @@
+<div class="profil-page">
+  <!-- Bannière voyage -->
+  <div class="profil-banner">
+    <h2>Mon Profil ✈️</h2>
+    <p>Préparez vos prochaines aventures avec vos informations à jour !</p>
+  </div>
+
+  <div class="profil-container">
+    <form [formGroup]="userForm" (ngSubmit)="onSave()" class="profil-form">
+
+      <!-- Sexe -->
+      <div class="sexe">
+        <label><input type="radio" formControlName="sexe" value="Homme"> Homme</label>
+        <label><input type="radio" formControlName="sexe" value="Femme"> Femme</label>
+      </div>
+
+      <!-- Prénom & Nom -->
+      <div class="form-row">
+        <input type="text" formControlName="prenom" placeholder="Prénom">
+        <input type="text" formControlName="nom" placeholder="Nom">
+      </div>
+
+      <!-- Email -->
+      <div class="form-group">
+        <input type="email" formControlName="email" placeholder="E-mail" [disabled]="true">
+      </div>
+
+      <!-- Nationalité & Date de naissance -->
+      <div class="form-row">
+        <input type="text" formControlName="nationalite" placeholder="Nationalité">
+        <input type="date" formControlName="dateNaissance">
+      </div>
+
+      <!-- Type & Numéro pièce identité -->
+      <div class="form-row">
+        <input type="text" formControlName="typePieceIdentite" placeholder="Type de pièce">
+        <input type="text" formControlName="numeroPieceIdentite" placeholder="Numéro de pièce">
+      </div>
+
+      <!-- Bouton -->
+      <button type="submit" [disabled]="!userForm.valid">💾 Enregistrer</button>
+
+    </form>
+  </div>
+</div>

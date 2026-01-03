@@ -1,0 +1,3573 @@
+<div class="user-detail-container">
+  <!-- Header avec navigation -->
+  <header class="detail-header">
+    <div class="header-content">
+      <button class="back-btn" (click)="router.navigate(['/admin/users'])">
+        <i class="fas fa-arrow-left"></i>
+        <span>Retour à la liste</span>
+      </button>
+      <div class="header-title">
+        <h1><i class="fas fa-user-circle"></i> Détails de l'utilisateur</h1>
+        <p>Informations complètes du compte utilisateur</p>
+      </div>
+    </div>
+    <div class="user-status" *ngIf="user">
+      <span [class]="'status-badge ' + user.role.toLowerCase()">
+        {{ user.role }}
+      </span>
+    </div>
+  </header>
+
+  <!-- Contenu principal -->
+  <div class="detail-content" *ngIf="user">
+    <!-- Carte d'identité principale -->
+    <div class="main-profile-card">
+      <div class="profile-header">
+        <div class="avatar-section">
+          <div class="avatar" [style.background]="getAvatarColor()">
+            {{ getInitials() }}
+          </div>
+          <div class="profile-info">
+            <h2>{{ user.prenom }} {{ user.nom }}</h2>
+            <p class="user-email">{{ user.email }}</p>
+            <div class="user-id">ID: {{ user.id }}</div>
+          </div>
+        </div>
+        <div class="profile-actions">
+          <button class="action-btn edit-profile" (click)="router.navigate(['/admin/users/edit', user.id])">
+            <i class="fas fa-edit"></i>
+            Modifier
+          </button>
+        </div>
+      </div>
+
+      <!-- Informations détaillées -->
+      <div class="details-grid">
+        <div class="detail-card personal-info">
+          <div class="card-header">
+            <i class="fas fa-id-card"></i>
+            <h3>Informations personnelles</h3>
+          </div>
+          <div class="card-content">
+            <div class="info-row">
+              <span class="info-label">
+                <i class="fas fa-user"></i>
+                Nom complet
+              </span>
+              <span class="info-value">{{ user.nom }} {{ user.prenom }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">
+                <i class="fas fa-transgender"></i>
+                Sexe
+              </span>
+              <span class="info-value">{{ user.sexe || 'Non spécifié' }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">
+                <i class="fas fa-envelope"></i>
+                Email
+              </span>
+              <span class="info-value">{{ user.email }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">
+                <i class="fas fa-user-tag"></i>
+                Identifiant
+              </span>
+              <span class="info-value">#{{ user.id }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-card account-info">
+          <div class="card-header">
+            <i class="fas fa-user-cog"></i>
+            <h3>Compte & Accès</h3>
+          </div>
+          <div class="card-content">
+            <div class="info-row">
+              <span class="info-label">
+                <i class="fas fa-shield-alt"></i>
+                Rôle
+              </span>
+              <span [class]="'role-value ' + user.role.toLowerCase()">
+                {{ user.role }}
+              </span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">
+                <i class="fas fa-calendar-alt"></i>
+                Date de création
+              </span>
+              <span class="info-value">{{ getCreationDate() }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">
+                <i class="fas fa-clock"></i>
+                Dernière activité
+              </span>
+              <span class="info-value">{{ getLastActivityDisplay() }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">
+                <i class="fas fa-check-circle"></i>
+                Statut
+              </span>
+              <span [class]="getStatusClass()">
+                      {{ getAccountStatus() }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Statistiques (optionnel) -->
+        <div class="detail-card stats-card">
+          <div class="card-header">
+            <i class="fas fa-chart-bar"></i>
+            <h3>Activité</h3>
+          </div>
+          <div class="stats-content">
+            <div class="stat-item">
+              <div class="stat-icon sessions">
+                <i class="fas fa-sign-in-alt"></i>
+              </div>
+              <div class="stat-details">
+                <div class="stat-value">{{ getActivityStats().sessions }}</div>
+                <div class="stat-label">Sessions</div>
+                <small class="stat-note">*données simulées</small>
+              </div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-icon activities">
+                <i class="fas fa-tasks"></i>
+              </div>
+              <div class="stat-details">
+                <div class="stat-value">{{ getActivityStats().activities }}</div>
+                <div class="stat-label">Actions</div>
+                <small class="stat-note">*données simulées</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions rapides -->
+        <div class="detail-card favorite-actions">
+          <div class="card-header">
+            <i class="fas fa-star"></i>
+            <h3>Actions & Communication</h3>
+          </div>
+          <div class="actions-content">
+
+            <!-- Section Favoris améliorée -->
+            <div class="favorite-section">
+              <div class="favorite-header">
+                <div class="favorite-title">
+                  <i class="fas fa-heart"></i>
+                  <h4>Gestion des favoris</h4>
+                </div>
+                <div class="favorite-count" *ngIf="favoriteStats">
+                  <i class="fas fa-users"></i>
+                  <span>{{ favoriteStats.totalFavorites }} au total</span>
+                </div>
+              </div>
+
+              <button class="favorite-btn-enhanced"
+                      [class.favorited]="isFavorited()"
+                      (click)="toggleFavorite()">
+                <div class="btn-content">
+                  <div class="btn-icon">
+                    <i class="fas" [class.fa-star]="isFavorited()" [class.fa-star-o]="!isFavorited()"></i>
+                    <div class="star-effect" *ngIf="isFavorited()"></div>
+                  </div>
+                  <div class="btn-text">
+                    <span class="btn-main-text">
+                      {{ isFavorited() ? '★ Favori' : '☆ Ajouter aux favoris' }}
+                    </span>
+                    <span class="btn-sub-text">
+                      {{ isFavorited() ? 'Cliquez pour retirer' : 'Sauvegarder pour un accès rapide' }}
+                    </span>
+                  </div>
+                  <div class="btn-badge" *ngIf="isFavorited()">
+                    <span class="badge-star">★</span>
+                  </div>
+                </div>
+
+                <div class="favorite-details" *ngIf="isFavorited() && getFavoriteDate()">
+                  <div class="detail-item">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Ajouté le {{ getFavoriteDate() | date:'dd/MM/yyyy' }}</span>
+                  </div>
+                  <div class="detail-item">
+                    <i class="fas fa-clock"></i>
+                    <span>À {{ getFavoriteDate() | date:'HH:mm' }}</span>
+                  </div>
+                </div>
+              </button>
+            </div>
+
+            <!-- Section Email améliorée -->
+            <div class="email-section">
+              <div class="email-header">
+                <div class="email-title">
+                  <i class="fas fa-paper-plane"></i>
+                  <h4>Communication directe</h4>
+                </div>
+                <div class="email-hint">
+                  <i class="fas fa-info-circle"></i>
+                  <span>Envoyez un message personnalisé</span>
+                </div>
+              </div>
+
+              <button class="email-btn-enhanced" (click)="openEmailModal()">
+                <div class="btn-content">
+                  <div class="btn-icon email-icon">
+                    <i class="fas fa-envelope"></i>
+                    <div class="envelope-animation"></div>
+                  </div>
+                  <div class="btn-text">
+                    <span class="btn-main-text">
+                      <i class="fas fa-paper-plane"></i>
+                      Envoyer un message
+                    </span>
+                    <span class="btn-sub-text">
+                      Contacter {{ user.prenom }} par email
+                    </span>
+                  </div>
+                  <div class="btn-arrow">
+                    <i class="fas fa-chevron-right"></i>
+                  </div>
+                </div>
+
+                <div class="email-preview">
+                  <div class="preview-item">
+                    <i class="fas fa-user-circle"></i>
+                    <span>Destinataire: {{ user.email }}</span>
+                  </div>
+                  <div class="preview-item">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>Copie admin incluse</span>
+                  </div>
+                </div>
+              </button>
+            </div>
+
+            <!-- Statistiques globales -->
+            <div class="global-stats" *ngIf="favoriteStats">
+              <div class="stats-grid">
+                <div class="stat-card">
+                  <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                  </div>
+                  <div class="stat-info">
+                    <div class="stat-value">{{ favoriteStats.totalFavorites }}</div>
+                    <div class="stat-label">Favoris total</div>
+                  </div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-icon">
+                    <i class="fas fa-envelope-open"></i>
+                  </div>
+                  <div class="stat-info">
+                    <div class="stat-value">{{ getActivityStats().sessions }}</div>
+                    <div class="stat-label">Messages envoyés</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Email améliorée -->
+      <div class="email-modal-overlay" *ngIf="showEmailModal" (click)="closeEmailModal()">
+        <div class="email-modal-container" (click)="$event.stopPropagation()">
+          <div class="email-modal">
+            <!-- Header avec dégradé -->
+            <div class="email-modal-header">
+              <div class="header-content">
+                <div class="header-icon">
+                  <i class="fas fa-paper-plane"></i>
+                </div>
+                <div class="header-text">
+                  <h3>Nouveau message</h3>
+                  <p>Envoyer un email à l'utilisateur</p>
+                </div>
+              </div>
+              <button class="email-close-btn" (click)="closeEmailModal()">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+
+            <!-- Destinataire amélioré -->
+            <div class="email-recipient-enhanced">
+              <div class="recipient-label">À :</div>
+              <div class="recipient-details">
+                <div class="recipient-avatar" [style.background]="getAvatarColor()">
+                  {{ getInitials() }}
+                </div>
+                <div class="recipient-info">
+                  <div class="recipient-name">{{ user.prenom }} {{ user.nom }}</div>
+                  <div class="recipient-email">{{ user.email }}</div>
+                  <div class="recipient-role">
+                    <span class="role-badge">{{ user.role }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Formulaire amélioré -->
+            <form (ngSubmit)="sendEmail()" #emailForm="ngForm" class="email-form-enhanced">
+              <div class="form-group-enhanced">
+                <label class="form-label">
+                  <i class="fas fa-tag"></i>
+                  <span>Sujet</span>
+                  <span class="required">*</span>
+                </label>
+                <input type="text"
+                       class="form-input"
+                       [(ngModel)]="emailData.subject"
+                       name="subject"
+                       required
+                       placeholder="Quel est l'objet de votre message ?">
+                <div class="input-hint">
+                  <i class="fas fa-lightbulb"></i>
+                  <span>Soyez clair et concis</span>
+                </div>
+              </div>
+
+              <div class="form-group-enhanced">
+                <label class="form-label">
+                  <i class="fas fa-edit"></i>
+                  <span>Votre message</span>
+                  <span class="required">*</span>
+                </label>
+                <div class="textarea-container">
+                  <textarea class="form-textarea"
+                            [(ngModel)]="emailData.message"
+                            name="message"
+                            required
+                            rows="8"
+                            placeholder="Écrivez votre message ici..."
+                            (input)="updateCharCount($event)"></textarea>
+                  <div class="textarea-footer">
+                    <div class="char-count">
+                      <span class="current">{{ emailData.message.length }}</span>
+                      <span class="separator">/</span>
+                      <span class="max">2000</span>
+                    </div>
+                    <div class="hint">
+                      <i class="fas fa-keyboard"></i>
+                      <span>Appuyez sur Shift+Enter pour une nouvelle ligne</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Options améliorées -->
+              <div class="form-options-enhanced">
+                <div class="options-header">
+                  <i class="fas fa-cogs"></i>
+                  <span>Options d'envoi</span>
+                </div>
+
+                <div class="options-grid">
+                  <label class="option-card" [class.active]="emailData.sendCopy">
+                    <input type="checkbox"
+                           [(ngModel)]="emailData.sendCopy"
+                           name="sendCopy"
+                           class="checkbox-input">
+                    <div class="option-content">
+                      <div class="option-icon">
+                        <i class="fas fa-copy"></i>
+                      </div>
+                      <div class="option-text">
+                        <div class="option-title">Copie admin</div>
+                        <div class="option-description">Recevoir une copie sur votre boîte</div>
+                      </div>
+                      <div class="option-check">
+                        <i class="fas fa-check"></i>
+                      </div>
+                    </div>
+                  </label>
+
+                  <div class="option-card clickable"
+                       [class.active]="true"
+                       (click)="openEmailHistory()">
+                    <div class="option-content">
+                      <div class="option-icon">
+                        <i class="fas fa-history"></i>
+                      </div>
+                      <div class="option-text">
+                        <div class="option-title">Historique</div>
+                        <div class="option-description">Voir les messages précédents</div>
+                      </div>
+                      <div class="option-check">
+                        <i class="fas fa-eye"></i>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+              <!-- Actions améliorées -->
+              <div class="email-actions-enhanced">
+                <div class="actions-left">
+                  <button type="button"
+                          class="btn btn-outline"
+                          (click)="closeEmailModal()">
+                    <i class="fas fa-times"></i>
+                    Annuler
+                  </button>
+
+
+                </div>
+
+                <button type="submit"
+                        class="btn btn-primary-enhanced"
+                        [disabled]="!emailForm.valid || sendingEmail">
+                  <div class="btn-content" [class.sending]="sendingEmail">
+                    <i class="fas" [class.fa-paper-plane]="!sendingEmail" [class.fa-spinner]="sendingEmail"></i>
+                    <span>{{ sendingEmail ? 'Envoi en cours...' : 'Envoyer le message' }}</span>
+                  </div>
+
+                  <div class="send-animation" *ngIf="sendingEmail">
+                    <div class="plane-icon">
+                      <i class="fas fa-paper-plane"></i>
+                    </div>
+                    <div class="send-progress">
+                      <div class="progress-bar">
+                        <div class="progress-fill"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="send-confirmation" *ngIf="!sendingEmail">
+                    <i class="fas fa-check"></i>
+                  </div>
+                </button>
+              </div>
+                </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Historique des Emails -->
+      <div class="history-modal-overlay" *ngIf="showHistoryModal" (click)="closeHistoryModal()">
+        <div class="history-modal-container" (click)="$event.stopPropagation()">
+          <div class="history-modal">
+            <!-- Header -->
+            <div class="history-modal-header">
+              <div class="header-content">
+                <div class="header-icon">
+                  <i class="fas fa-history"></i>
+                </div>
+                <div class="header-text">
+                  <h3>Historique des messages</h3>
+                  <p>Messages envoyés à {{ user.prenom }} {{ user.nom }}</p>
+                </div>
+              </div>
+              <button class="history-close-btn" (click)="closeHistoryModal()">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+
+            <!-- Contenu -->
+            <div class="history-content">
+              <div *ngIf="emailHistory.length === 0" class="no-history">
+                <i class="fas fa-inbox"></i>
+                <h4>Aucun message envoyé</h4>
+                <p>Vous n'avez pas encore envoyé de message à cet utilisateur.</p>
+              </div>
+
+              <div *ngIf="emailHistory.length > 0" class="history-list">
+                <div class="history-stats">
+                  <div class="stat">
+                    <i class="fas fa-envelope"></i>
+                    <span>{{ emailHistory.length }} message(s) envoyé(s)</span>
+                  </div>
+                  <div class="stat">
+                    <i class="fas fa-calendar"></i>
+                    <span>Dernier: {{ formatHistoryDate(emailHistory[0].sentAt) }}</span>
+                  </div>
+                </div>
+
+                <div class="history-items">
+                  <div *ngFor="let email of emailHistory" class="history-item">
+                    <div class="item-header">
+                      <div class="item-subject">
+                        <i class="fas fa-envelope-open"></i>
+                        <span>{{ email.subject }}</span>
+                      </div>
+                      <div class="item-date">
+                        {{ formatHistoryDate(email.sentAt) }}
+                      </div>
+                    </div>
+
+                    <div class="item-preview">
+                      {{ email.messagePreview }}
+                    </div>
+
+                    <div class="item-actions">
+                      <button class="btn-reuse" (click)="usePreviousEmail(getEmailId(email))">
+                        <i class="fas fa-reply"></i>
+                        Réutiliser
+                      </button>
+                      <div class="item-copy" [class.active]="email.sendCopy">
+                        <i class="fas fa-copy"></i>
+                        <span>Copie admin: {{ email.sendCopy ? 'Oui' : 'Non' }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="history-footer">
+              <button class="btn btn-secondary" (click)="closeHistoryModal()">
+                <i class="fas fa-times"></i>
+                Fermer
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Modal Historique des Emails -->
+
+      <!-- Pied de page avec actions importantes -->
+      <div class="footer-actions">
+        <button class="footer-btn danger-btn" (click)="confirmDelete()">
+          <i class="fas fa-trash"></i>
+          Supprimer cet utilisateur
+        </button>
+        <button class="footer-btn secondary-btn" (click)="router.navigate(['/admin/users'])">
+          <i class="fas fa-list"></i>
+          Liste complète
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- État de chargement -->
+  <div *ngIf="!user" class="loading-state">
+    <div class="spinner"></div>
+    <p>Chargement des informations utilisateur...</p>
+  </div>
+</div>
+
+<style>
+  /* Styles généraux */
+  .user-detail-container {
+    min-height: 100vh;
+    background: #f8f9fa;
+    font-family: 'Poppins', sans-serif;
+    padding: 20px;
+  }
+
+  /* Header */
+  .detail-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 15px;
+    padding: 25px 30px;
+    margin-bottom: 30px;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  }
+
+  .header-content {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .back-btn {
+    background: rgba(255, 255, 255, 0.2);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.3s ease;
+  }
+
+  .back-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: translateY(-2px);
+  }
+
+  .header-title h1 {
+    margin: 0 0 5px 0;
+    font-size: 1.8rem;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .header-title p {
+    margin: 0;
+    opacity: 0.9;
+    font-size: 0.95rem;
+  }
+
+  .status-badge {
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    background: rgba(255, 255, 255, 0.2);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+  }
+
+  /* Carte principale */
+  .main-profile-card {
+    background: white;
+    border-radius: 15px;
+    padding: 30px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    margin-bottom: 30px;
+  }
+
+  .profile-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 40px;
+    padding-bottom: 25px;
+    border-bottom: 1px solid #e9ecef;
+  }
+
+  .avatar-section {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: bold;
+    color: white;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  }
+
+  .profile-info h2 {
+    margin: 0 0 5px 0;
+    color: #2c3e50;
+    font-size: 1.8rem;
+  }
+
+  .user-email {
+    margin: 0 0 8px 0;
+    color: #666;
+    font-size: 1rem;
+  }
+
+  .user-id {
+    color: #999;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  .profile-actions .edit-profile {
+    background: linear-gradient(135deg, #FFC107 0%, #FF9800 100%);
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.3s ease;
+  }
+
+  .edit-profile:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255, 152, 0, 0.3);
+  }
+
+  /* Grille de détails */
+  .details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 25px;
+    margin-bottom: 40px;
+  }
+
+  .detail-card {
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding: 25px;
+    transition: all 0.3s ease;
+  }
+
+  .detail-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #e9ecef;
+  }
+
+  .card-header i {
+    color: #667eea;
+    font-size: 1.2rem;
+  }
+
+  .card-header h3 {
+    margin: 0;
+    color: #2c3e50;
+    font-size: 1.2rem;
+  }
+
+  /* Lignes d'information */
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #e9ecef;
+  }
+
+  .info-row:last-child {
+    border-bottom: none;
+  }
+
+  .info-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #666;
+    font-weight: 500;
+  }
+
+  .info-label i {
+    color: #667eea;
+    width: 20px;
+  }
+
+  .info-value {
+    color: #2c3e50;
+    font-weight: 500;
+  }
+
+  /* Rôles */
+  .role-value {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  .role-value.admin {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+  }
+
+  .role-value.user {
+    background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+    color: white;
+  }
+
+  /* Statistiques */
+  .stats-content {
+    display: flex;
+    gap: 20px;
+  }
+
+  .stat-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex: 1;
+  }
+
+  .stat-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+  }
+
+  .stat-icon.sessions {
+    background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+    color: white;
+  }
+
+  .stat-icon.activities {
+    background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%);
+    color: white;
+  }
+
+  .stat-details .stat-value {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #2c3e50;
+  }
+
+  .stat-details .stat-label {
+    color: #666;
+    font-size: 0.9rem;
+  }
+
+  /* Actions rapides */
+  .actions-content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .quick-btn {
+    border: none;
+    border-radius: 8px;
+    padding: 12px 20px;
+    cursor: pointer;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.3s ease;
+    text-align: left;
+    background: white;
+    color: #2c3e50;
+    border: 1px solid #e9ecef;
+  }
+
+  .quick-btn:hover {
+    transform: translateX(5px);
+    background: #f8f9fa;
+    border-color: #667eea;
+  }
+
+  .quick-btn i {
+    color: #667eea;
+  }
+
+  /* Actions de pied de page */
+  .footer-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 25px;
+    border-top: 1px solid #e9ecef;
+    gap: 20px;
+  }
+
+  .footer-btn {
+    border: none;
+    padding: 14px 30px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.3s ease;
+  }
+
+  .footer-btn.danger-btn {
+    background: linear-gradient(135deg, #F44336 0%, #D32F2F 100%);
+    color: white;
+  }
+
+  .footer-btn.secondary-btn {
+    background: #6c757d;
+    color: white;
+  }
+
+  .footer-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+  }
+
+  /* État de chargement */
+  .loading-state {
+    text-align: center;
+    padding: 60px 20px;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  }
+
+  .spinner {
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #667eea;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 20px;
+  }
+
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  /* Statuts */
+  .status-active {
+    color: #4CAF50;
+    font-weight: 600;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .detail-header {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 20px;
+    }
+
+    .header-content {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 15px;
+    }
+
+    .profile-header {
+      flex-direction: column;
+      gap: 20px;
+      align-items: flex-start;
+    }
+
+    .details-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .avatar-section {
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .footer-actions {
+      flex-direction: column;
+    }
+
+    .footer-btn {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .user-detail-container {
+      padding: 10px;
+    }
+
+    .main-profile-card {
+      padding: 20px;
+    }
+
+    .profile-actions .edit-profile {
+      width: 100%;
+      justify-content: center;
+    }
+
+    .info-row {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 5px;
+    }
+    /* Actions Favoris & Email */
+    .favorite-actions {
+      background: white;
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      border: 1px solid #e9ecef;
+    }
+
+    .actions-content {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .action-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: left;
+      font-size: 0.95rem;
+    }
+
+    .action-btn i {
+      font-size: 1.1rem;
+      width: 24px;
+    }
+
+    /* Bouton Favoris */
+    .favorite-btn {
+      background: linear-gradient(135deg, #fff8e1 0%, #ffecb3 100%);
+      color: #ff9800;
+      border: 2px solid #ffe082;
+    }
+
+    .favorite-btn.favorited {
+      background: linear-gradient(135deg, #fff3cd 0%, #ffd54f 100%);
+      color: #ff8f00;
+      border: 2px solid #ffb300;
+      box-shadow: 0 4px 15px rgba(255, 193, 7, 0.2);
+    }
+
+    .favorite-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255, 193, 7, 0.15);
+    }
+
+    .favorite-btn .badge {
+      background: #ff9800;
+      color: white;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+    }
+
+    /* Bouton Email */
+    .message-btn {
+      background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+      color: #1976d2;
+      border: 2px solid #90caf9;
+    }
+
+    .message-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(33, 150, 243, 0.15);
+      background: linear-gradient(135deg, #bbdefb 0%, #90caf9 100%);
+    }
+
+    /* Statistiques Favoris */
+    .favorite-stats {
+      margin-top: 15px;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      border-left: 4px solid #ff9800;
+    }
+
+    .favorite-stats .stat {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 8px 0;
+      color: #666;
+      font-size: 0.9rem;
+    }
+
+    .favorite-stats .stat i {
+      color: #ff9800;
+      width: 20px;
+    }
+
+    /* Modal Email */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 15px;
+      width: 90%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: slideUp 0.3s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(50px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 25px;
+      border-bottom: 1px solid #e9ecef;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-radius: 15px 15px 0 0;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .close-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: white;
+      font-size: 1.5rem;
+      cursor: pointer;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+    }
+
+    .close-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: rotate(90deg);
+    }
+
+    .modal-body {
+      padding: 25px;
+    }
+
+    .recipient-info {
+      margin-bottom: 25px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #e9ecef;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-top: 10px;
+    }
+
+    .avatar-small {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: white;
+      font-size: 0.9rem;
+    }
+
+    .email {
+      color: #666;
+      font-size: 0.9rem;
+      margin-top: 2px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: #495057;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1px solid #ced4da;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .checkbox-label input {
+      width: 18px;
+      height: 18px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 15px;
+      margin-top: 25px;
+      padding-top: 20px;
+      border-top: 1px solid #e9ecef;
+    }
+
+    .btn {
+      padding: 10px 25px;
+      border: none;
+      border-radius: 25px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .btn-secondary {
+      background: #6c757d;
+      color: white;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .modal-content {
+        width: 95%;
+        margin: 10px;
+      }
+
+      .action-btn {
+        padding: 12px 15px;
+        font-size: 0.9rem;
+      }
+
+      .user-info {
+        flex-direction: column;
+        text-align: center;
+        gap: 10px;
+      }
+    }
+    .stats-content {
+      flex-direction: column;
+    }
+  }
+  /* Classes de statut manquantes */
+  .status-active {
+    color: #4CAF50;
+    font-weight: 600;
+    background: rgba(76, 175, 80, 0.1);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+  }
+
+  .status-inactive {
+    color: #F44336;
+    font-weight: 600;
+    background: rgba(244, 67, 54, 0.1);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+  }
+
+  .status-expired {
+    color: #FF9800;
+    font-weight: 600;
+    background: rgba(255, 152, 0, 0.1);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+  }
+
+  .status-neutral {
+    color: #9E9E9E;
+    font-weight: 600;
+    background: rgba(158, 158, 158, 0.1);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+  }
+
+  /* Note pour les statistiques */
+  .stat-note {
+    font-size: 0.7rem;
+    color: #999;
+    display: block;
+    margin-top: 3px;
+  }
+
+
+  /**********/
+
+
+
+  .favorite-actions:hover {
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+  }
+
+  /* Section Favoris améliorée */
+  .favorite-section {
+    margin-bottom: 25px;
+    padding: 15px;
+    background: linear-gradient(135deg, rgba(255, 248, 225, 0.3) 0%, rgba(255, 236, 179, 0.3) 100%);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 224, 130, 0.5);
+  }
+
+  .favorite-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 224, 130, 0.3);
+  }
+
+  .favorite-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .favorite-title i {
+    color: #ff9800;
+    font-size: 1.2rem;
+  }
+
+  .favorite-title h4 {
+    margin: 0;
+    color: #333;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  .favorite-count {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 193, 7, 0.1);
+    padding: 6px 12px;
+    border-radius: 20px;
+    color: #ff9800;
+    font-size: 0.9rem;
+  }
+
+  /* Bouton Favoris amélioré */
+  .favorite-btn-enhanced {
+    width: 100%;
+    border: none;
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 2px solid #e9ecef;
+    text-align: left;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .favorite-btn-enhanced.favorited {
+    background: linear-gradient(135deg, rgba(255, 248, 225, 0.8) 0%, rgba(255, 236, 179, 0.8) 100%);
+    border-color: #ffd54f;
+    box-shadow: 0 8px 25px rgba(255, 193, 7, 0.15);
+  }
+
+  .favorite-btn-enhanced:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  }
+
+  .favorite-btn-enhanced.favorited:hover {
+    box-shadow: 0 12px 35px rgba(255, 193, 7, 0.2);
+  }
+
+  .favorite-btn-enhanced .btn-content {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .favorite-btn-enhanced .btn-icon {
+    position: relative;
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #fff8e1 0%, #ffecb3 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    color: #ff9800;
+    transition: all 0.3s ease;
+  }
+
+  .favorite-btn-enhanced.favorited .btn-icon {
+    background: linear-gradient(135deg, #ffd54f 0%, #ffb300 100%);
+    color: white;
+    animation: starGlow 2s infinite alternate;
+  }
+
+  @keyframes starGlow {
+    0% { box-shadow: 0 0 10px rgba(255, 193, 7, 0.5); }
+    100% { box-shadow: 0 0 25px rgba(255, 193, 7, 0.8); }
+  }
+
+  .star-effect {
+    position: absolute;
+    top: -10px;
+    left: -10px;
+    right: -10px;
+    bottom: -10px;
+    background: radial-gradient(circle, rgba(255, 193, 7, 0.3) 0%, transparent 70%);
+    animation: starPulse 2s infinite;
+  }
+
+  @keyframes starPulse {
+    0%, 100% { opacity: 0.3; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(1.1); }
+  }
+
+  .favorite-btn-enhanced .btn-text {
+    flex: 1;
+  }
+
+  .favorite-btn-enhanced .btn-main-text {
+    display: block;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 5px;
+  }
+
+  .favorite-btn-enhanced.favorited .btn-main-text {
+    color: #ff9800;
+  }
+
+  .favorite-btn-enhanced .btn-sub-text {
+    display: block;
+    font-size: 0.9rem;
+    color: #666;
+    opacity: 0.8;
+  }
+
+  .favorite-btn-enhanced .btn-badge {
+    width: 40px;
+    height: 40px;
+    background: #ff9800;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.2rem;
+    animation: bounce 1.5s infinite alternate;
+  }
+
+  @keyframes bounce {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-5px); }
+  }
+
+  .favorite-details {
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px dashed rgba(255, 193, 7, 0.3);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .detail-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: #666;
+  }
+
+  .detail-item i {
+    color: #ff9800;
+  }
+
+  /* Section Email améliorée */
+  .email-section {
+    margin-bottom: 25px;
+    padding: 15px;
+    background: linear-gradient(135deg, rgba(227, 242, 253, 0.3) 0%, rgba(187, 222, 251, 0.3) 100%);
+    border-radius: 12px;
+    border: 1px solid rgba(144, 202, 249, 0.5);
+  }
+
+  .email-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(144, 202, 249, 0.3);
+  }
+
+  .email-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .email-title i {
+    color: #2196f3;
+    font-size: 1.2rem;
+  }
+
+  .email-title h4 {
+    margin: 0;
+    color: #333;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  .email-hint {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(33, 150, 243, 0.1);
+    padding: 6px 12px;
+    border-radius: 20px;
+    color: #2196f3;
+    font-size: 0.9rem;
+  }
+
+  /* Bouton Email amélioré */
+  .email-btn-enhanced {
+    width: 100%;
+    border: none;
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 2px solid #e9ecef;
+    text-align: left;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .email-btn-enhanced:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(33, 150, 243, 0.15);
+    border-color: #90caf9;
+    background: linear-gradient(135deg, rgba(227, 242, 253, 0.3) 0%, rgba(187, 222, 251, 0.3) 100%);
+  }
+
+  .email-btn-enhanced .btn-content {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .email-btn-enhanced .email-icon {
+    position: relative;
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    color: #2196f3;
+  }
+
+  .envelope-animation {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.3);
+    animation: envelopeShake 2s infinite;
+  }
+
+  @keyframes envelopeShake {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    25% { transform: translateY(-2px) rotate(1deg); }
+    75% { transform: translateY(2px) rotate(-1deg); }
+  }
+
+  .email-btn-enhanced .btn-main-text {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #1976d2;
+    margin-bottom: 5px;
+  }
+
+  .email-btn-enhanced .btn-sub-text {
+    display: block;
+    font-size: 0.9rem;
+    color: #666;
+    opacity: 0.8;
+  }
+
+  .email-btn-enhanced .btn-arrow {
+    color: #2196f3;
+    font-size: 1.2rem;
+    opacity: 0.7;
+    transition: all 0.3s ease;
+  }
+
+  .email-btn-enhanced:hover .btn-arrow {
+    opacity: 1;
+    transform: translateX(5px);
+  }
+
+  .email-preview {
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px dashed rgba(144, 202, 249, 0.3);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  /********/
+
+
+  /* ========== AMÉLIORATIONS DE LA MODAL EMAIL ========== */
+
+  .email-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    animation: fadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    backdrop-filter: blur(8px);
+  }
+
+  .email-modal-container {
+    width: 95%;
+    max-width: 550px;
+    max-height: 90vh;
+    animation: slideUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  .email-modal {
+    background: #ffffff;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 32px 64px rgba(0, 0, 0, 0.3);
+    position: relative;
+  }
+
+  .email-modal::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, #667eea, #764ba2, #2196f3, #4CAF50);
+    background-size: 400% 400%;
+    animation: gradientFlow 3s ease infinite;
+  }
+
+  @keyframes gradientFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* Header amélioré */
+  .email-modal-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 30px 35px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .email-modal-header::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 150px;
+    height: 150px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    transform: translate(30%, -30%);
+  }
+
+  .header-content {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .header-icon {
+    width: 56px;
+    height: 56px;
+    background: rgba(255, 255, 255, 0.25);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    color: white;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+
+  .header-text h3 {
+    margin: 0;
+    color: white;
+    font-size: 1.8rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+
+  .header-text p {
+    margin: 8px 0 0 0;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 1rem;
+    font-weight: 400;
+  }
+
+  .email-close-btn {
+    background: rgba(255, 255, 255, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    color: white;
+    font-size: 1.3rem;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 2;
+    backdrop-filter: blur(10px);
+  }
+
+  .email-close-btn:hover {
+    background: rgba(255, 255, 255, 0.4);
+    transform: rotate(90deg) scale(1.1);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  }
+
+  /* Destinataire amélioré */
+  .email-recipient-enhanced {
+    padding: 25px 35px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  }
+
+  .email-recipient-enhanced .recipient-label {
+    color: #2c3e50;
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .email-recipient-enhanced .recipient-label::before {
+    content: '📬';
+    font-size: 1.1rem;
+  }
+
+  .email-recipient-enhanced .recipient-details {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 16px;
+    background: white;
+    border-radius: 16px;
+    border: 1px solid rgba(102, 126, 234, 0.1);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.08);
+    transition: all 0.3s ease;
+  }
+
+  .email-recipient-enhanced .recipient-details:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(102, 126, 234, 0.12);
+  }
+
+  .email-recipient-enhanced .recipient-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: white;
+    font-size: 1.2rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    border: 3px solid white;
+  }
+
+  .email-recipient-enhanced .recipient-info {
+    flex: 1;
+  }
+
+  .email-recipient-enhanced .recipient-name {
+    font-weight: 700;
+    color: #2c3e50;
+    font-size: 1.2rem;
+    margin-bottom: 4px;
+  }
+
+  .email-recipient-enhanced .recipient-email {
+    color: #666;
+    font-size: 1rem;
+    margin: 4px 0;
+    font-family: 'Monaco', 'Courier New', monospace;
+  }
+
+  .email-recipient-enhanced .recipient-role {
+    margin-top: 8px;
+  }
+
+  .role-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(118, 75, 162, 0.15) 100%);
+    color: #667eea;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    border: 1px solid rgba(102, 126, 234, 0.3);
+  }
+
+  .role-badge::before {
+    content: '👑';
+    font-size: 0.9rem;
+  }
+
+  /* Formulaire amélioré */
+  .email-form-enhanced {
+    padding: 35px;
+  }
+
+  .form-group-enhanced {
+    margin-bottom: 30px;
+    position: relative;
+  }
+
+  .form-group-enhanced .form-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    color: #2c3e50;
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: -0.3px;
+  }
+
+  .form-group-enhanced .form-label i {
+    color: #667eea;
+    width: 24px;
+    text-align: center;
+    font-size: 1.2rem;
+  }
+
+  .form-group-enhanced .required {
+    color: #ff4757;
+    margin-left: 4px;
+    font-weight: 800;
+    font-size: 1.2rem;
+  }
+
+  .form-group-enhanced .form-input {
+    width: 100%;
+    padding: 18px 22px;
+    border: 2px solid #e1e5e9;
+    border-radius: 14px;
+    font-size: 1.05rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    background: #ffffff;
+    font-family: 'Poppins', sans-serif;
+    color: #2c3e50;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.04);
+  }
+
+  .form-group-enhanced .form-input:focus {
+    outline: none;
+    border-color: #667eea;
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15),
+    inset 0 2px 4px rgba(0, 0, 0, 0.04);
+    transform: translateY(-1px);
+  }
+
+  .form-group-enhanced .form-input::placeholder {
+    color: #a0aec0;
+    opacity: 0.8;
+  }
+
+  .input-hint {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    color: #718096;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: rgba(255, 193, 7, 0.08);
+    border-radius: 8px;
+    border-left: 3px solid #ffc107;
+  }
+
+  .input-hint i {
+    color: #ffc107;
+  }
+
+  /* Textarea améliorée */
+  .textarea-container {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 2px solid #e1e5e9;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    background: #ffffff;
+  }
+
+  .textarea-container:focus-within {
+    border-color: #667eea;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+    transform: translateY(-1px);
+  }
+
+  .form-textarea {
+    width: 100%;
+    padding: 22px;
+    border: none;
+    font-size: 1.05rem;
+    resize: vertical;
+    background: transparent;
+    font-family: 'Poppins', sans-serif;
+    min-height: 180px;
+    outline: none;
+    line-height: 1.6;
+    color: #2c3e50;
+  }
+
+  .form-textarea::placeholder {
+    color: #a0aec0;
+    opacity: 0.8;
+  }
+
+  .textarea-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 22px;
+    background: #f8fafc;
+    border-top: 1px solid #e1e5e9;
+    font-size: 0.9rem;
+  }
+
+  .char-count {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Monaco', 'Courier New', monospace;
+    font-weight: 600;
+  }
+
+  .char-count .current {
+    color: #667eea;
+    font-size: 1.1rem;
+  }
+
+  .char-count .separator {
+    color: #cbd5e0;
+    font-weight: 400;
+  }
+
+  .char-count .max {
+    color: #718096;
+    font-size: 0.95rem;
+  }
+
+  .char-count.warning .current {
+    color: #ff9800;
+    animation: pulseWarning 1.5s infinite;
+  }
+
+  @keyframes pulseWarning {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+  }
+
+  .char-count.danger .current {
+    color: #ff4757;
+    animation: pulseDanger 1s infinite;
+  }
+
+  @keyframes pulseDanger {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  .hint {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #718096;
+    padding: 6px 12px;
+    background: rgba(102, 126, 234, 0.08);
+    border-radius: 8px;
+    font-size: 0.85rem;
+  }
+
+  .hint i {
+    color: #667eea;
+    font-size: 0.9rem;
+  }
+
+  /* Options améliorées */
+  .form-options-enhanced {
+    background: linear-gradient(135deg, #f8fafc 0%, #edf2f7 100%);
+    border-radius: 16px;
+    padding: 25px;
+    margin-bottom: 35px;
+    border: 1px solid rgba(102, 126, 234, 0.1);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  }
+
+  .options-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    color: #2c3e50;
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: -0.3px;
+  }
+
+  .options-header i {
+    color: #667eea;
+    font-size: 1.2rem;
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+
+  @media (max-width: 768px) {
+    .options-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .option-card {
+    cursor: pointer;
+    background: white;
+    border: 2px solid #e1e5e9;
+    border-radius: 14px;
+    padding: 20px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .option-card.active::before {
+    opacity: 1;
+  }
+
+  .option-card.active {
+    border-color: #667eea;
+    background: rgba(102, 126, 234, 0.03);
+    box-shadow: 0 8px 24px rgba(102, 126, 234, 0.12);
+    transform: translateY(-3px);
+  }
+
+  .option-card:hover:not(.active) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+    border-color: #c1c9d2;
+  }
+
+  .option-content {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .option-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: rgba(102, 126, 234, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #667eea;
+    font-size: 1.3rem;
+    transition: all 0.3s ease;
+  }
+
+  .option-card.active .option-icon {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+  }
+
+  .option-text {
+    flex: 1;
+  }
+
+  .option-title {
+    font-weight: 700;
+    color: #2c3e50;
+    font-size: 1rem;
+    margin-bottom: 6px;
+    letter-spacing: -0.2px;
+  }
+
+  .option-description {
+    color: #718096;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+
+  .option-check {
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    color: #667eea;
+    font-size: 1.2rem;
+    transform: scale(0);
+  }
+
+  .option-card.active .option-check {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .checkbox-input {
+    display: none;
+  }
+
+  /* Actions améliorées */
+  .email-actions-enhanced {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 30px;
+    border-top: 1px solid #e1e5e9;
+    gap: 20px;
+  }
+
+  .actions-left {
+    display: flex;
+    gap: 15px;
+  }
+
+  .btn {
+    padding: 16px 32px;
+    border: none;
+    border-radius: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    font-size: 1rem;
+    font-family: 'Poppins', sans-serif;
+    letter-spacing: 0.3px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.1);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .btn:hover::before {
+    opacity: 1;
+  }
+
+  .btn-outline {
+    background: transparent;
+    border: 2px solid #e1e5e9;
+    color: #718096;
+  }
+
+  .btn-outline:hover {
+    border-color: #667eea;
+    color: #667eea;
+    background: rgba(102, 126, 234, 0.05);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.1);
+  }
+
+  .btn-secondary {
+    background: linear-gradient(135deg, #718096 0%, #4a5568 100%);
+    color: white;
+    box-shadow: 0 4px 12px rgba(113, 128, 150, 0.2);
+  }
+
+  .btn-secondary:hover {
+    background: linear-gradient(135deg, #4a5568 0%, #2d3748 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(113, 128, 150, 0.3);
+  }
+
+  .btn-primary-enhanced {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    position: relative;
+    overflow: hidden;
+    min-width: 200px;
+    padding: 16px 40px;
+    border: none;
+    border-radius: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+  }
+
+  .btn-primary-enhanced:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 32px rgba(102, 126, 234, 0.4);
+    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+  }
+
+  .btn-primary-enhanced:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none !important;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2) !important;
+  }
+
+  .btn-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .btn-content.sending i {
+    animation: spin 1.2s linear infinite;
+  }
+
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  .send-animation {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: inherit;
+    border-radius: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .btn-primary-enhanced:disabled .send-animation {
+    opacity: 1;
+  }
+
+  .plane-icon {
+    animation: fly 2.5s infinite cubic-bezier(0.4, 0, 0.2, 1);
+    font-size: 1.5rem;
+  }
+
+  @keyframes fly {
+    0% {
+      transform: translateX(-60px) translateY(0) rotate(0deg);
+      opacity: 0;
+    }
+    20% {
+      transform: translateX(-30px) translateY(-5px) rotate(-10deg);
+      opacity: 1;
+    }
+    50% {
+      transform: translateX(0) translateY(-10px) rotate(0deg);
+      opacity: 1;
+    }
+    80% {
+      transform: translateX(30px) translateY(-5px) rotate(10deg);
+      opacity: 1;
+    }
+    100% {
+      transform: translateX(60px) translateY(0) rotate(0deg);
+      opacity: 0;
+    }
+  }
+
+  .send-progress {
+    width: 80%;
+  }
+
+  .progress-bar {
+    height: 6px;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ffffff, #e2e8f0);
+    border-radius: 3px;
+    animation: progress 2s infinite cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .progress-fill::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.8) 50%,
+    transparent 100%);
+    animation: shimmer 2s infinite;
+  }
+
+  @keyframes progress {
+    0% { width: 0%; margin-left: 0; }
+    50% { width: 100%; margin-left: 0; }
+    100% { width: 0%; margin-left: 100%; }
+  }
+
+  @keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  .send-confirmation {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: #4CAF50;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.4rem;
+    opacity: 0;
+    box-shadow: 0 8px 24px rgba(76, 175, 80, 0.3);
+  }
+
+  .btn-primary-enhanced:not(:disabled):not(.sending) .send-confirmation {
+    animation: confirmFade 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  @keyframes confirmFade {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0) rotate(-180deg);
+    }
+    50% {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1.1) rotate(0deg);
+    }
+    100% {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1) rotate(0deg);
+    }
+  }
+
+  /* Animations globales */
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      backdrop-filter: blur(0);
+    }
+    to {
+      opacity: 1;
+      backdrop-filter: blur(8px);
+    }
+  }
+
+  @keyframes slideUp {
+    from {
+      transform: translateY(80px) scale(0.95);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+  }
+
+  /* Responsive amélioré */
+  @media (max-width: 768px) {
+    .email-modal-container {
+      width: 98%;
+      margin: 10px;
+      max-height: 95vh;
+    }
+
+    .email-modal-header {
+      padding: 25px 20px;
+      flex-direction: column;
+      gap: 20px;
+      text-align: center;
+    }
+
+    .header-content {
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .header-icon {
+      width: 48px;
+      height: 48px;
+    }
+
+    .header-text h3 {
+      font-size: 1.5rem;
+    }
+
+    .email-form-enhanced {
+      padding: 25px 20px;
+    }
+
+    .email-actions-enhanced {
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .actions-left {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .btn {
+      flex: 1;
+      justify-content: center;
+      padding: 14px 20px;
+    }
+
+    .btn-primary-enhanced {
+      width: 100%;
+      min-width: unset;
+    }
+
+    .email-recipient-enhanced {
+      padding: 20px;
+    }
+
+    .recipient-details {
+      flex-direction: column;
+      text-align: center;
+      gap: 15px;
+      padding: 20px;
+    }
+
+    .recipient-avatar {
+      width: 64px;
+      height: 64px;
+      font-size: 1.4rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .btn-content {
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group-enhanced .form-label {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .textarea-footer {
+      flex-direction: column;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .options-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .option-content {
+      flex-direction: column;
+      text-align: center;
+      gap: 12px;
+    }
+  }
+
+  /* État de chargement amélioré */
+  .loading-state {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.9);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10001;
+    backdrop-filter: blur(10px);
+  }
+
+  .spinner {
+    width: 70px;
+    height: 70px;
+    border: 4px solid rgba(102, 126, 234, 0.3);
+    border-top: 4px solid #667eea;
+    border-radius: 50%;
+    animation: spin 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+  }
+
+  .loading-state p {
+    color: white;
+    font-size: 1.2rem;
+    margin-top: 20px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+
+  /* AJOUTEZ CES CORRECTIONS À LA FIN DE VOTRE STYLE */
+
+  /* Correction pour la modal - Ajouter le défilement */
+  .email-modal {
+    background: #ffffff;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 32px 64px rgba(0, 0, 0, 0.3);
+    position: relative;
+    max-height: 90vh; /* ← AJOUTER */
+    display: flex; /* ← AJOUTER */
+    flex-direction: column; /* ← AJOUTER */
+  }
+
+  /* Rendre le formulaire défilable */
+  .email-form-enhanced {
+    padding: 35px;
+    overflow-y: auto; /* ← AJOUTER */
+    flex: 1; /* ← AJOUTER */
+  }
+
+  /* S'assurer que les actions restent en bas */
+  .email-actions-enhanced {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 30px;
+    border-top: 1px solid #e1e5e9;
+    gap: 20px;
+    background: white; /* ← AJOUTER */
+    position: sticky; /* ← AJOUTER */
+    bottom: 0; /* ← AJOUTER */
+    z-index: 10; /* ← AJOUTER */
+  }
+
+  /* Ajuster la hauteur de la textarea */
+  .form-textarea {
+    width: 100%;
+    padding: 22px;
+    border: none;
+    font-size: 1.05rem;
+    resize: vertical;
+    background: transparent;
+    font-family: 'Poppins', sans-serif;
+    min-height: 150px; /* ← RÉDUIRE de 180px à 150px */
+    max-height: 300px; /* ← AJOUTER limite maximale */
+    outline: none;
+    line-height: 1.6;
+    color: #2c3e50;
+  }
+
+  /* Optionnel: Ajouter un indicateur de défilement */
+  .email-form-enhanced::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .email-form-enhanced::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+  }
+
+  .email-form-enhanced::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+  }
+
+  .email-form-enhanced::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+  }
+
+  /* Pour les navigateurs qui ne supportent pas sticky */
+  @supports not (position: sticky) {
+    .email-actions-enhanced {
+      position: relative;
+      margin-top: auto;
+    }
+  }
+
+  /* Version alternative avec container défilable */
+  .email-modal-container {
+    width: 95%;
+    max-width: 550px;
+    max-height: 90vh;
+    animation: slideUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    overflow: hidden; /* ← CHANGER de auto à hidden */
+  }
+
+  /* Alternative 2: Rendre toute la modal défilable */
+  .email-modal-scrollable {
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+
+  /* S'assurer que le bouton est toujours visible sur mobile */
+  @media (max-width: 768px) {
+    .email-actions-enhanced {
+      position: fixed; /* ← CHANGER de sticky à fixed sur mobile */
+      bottom: 20px;
+      left: 20px;
+      right: 20px;
+      padding: 15px;
+      border-radius: 14px;
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+      background: white;
+      border-top: 1px solid #e1e5e9;
+    }
+
+    .email-form-enhanced {
+      padding-bottom: 100px; /* ← Espace pour le bouton fixe */
+    }
+  }
+
+  /* Alternative 3: Solution simple - Rendre tout défilable */
+  .email-modal-simple {
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+  /* Option cliquable */
+  .option-card.clickable {
+    cursor: pointer;
+  }
+
+  .option-card.clickable:hover {
+    border-color: #667eea;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.1);
+  }
+
+  .option-card.clickable .option-check i {
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+  }
+
+  /* Styles pour les options cliquables */
+  .option-card.clickable {
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .option-card.clickable:hover {
+    border-color: #667eea;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(102, 126, 234, 0.15);
+  }
+
+  .option-card.clickable.active {
+    border-color: #667eea;
+    background: rgba(102, 126, 234, 0.05);
+    box-shadow: 0 8px 24px rgba(102, 126, 234, 0.15);
+  }
+
+  .option-card.clickable .option-check i {
+    transition: all 0.3s ease;
+  }
+
+  .option-card.clickable:hover .option-check i {
+    color: #667eea;
+  }
+
+  /* Animation pour l'œil de l'historique */
+  .option-card.clickable .fa-eye {
+    animation: eyeBlink 3s infinite;
+  }
+
+  @keyframes eyeBlink {
+    0%, 100% { opacity: 1; }
+    95% { opacity: 1; }
+    96% { opacity: 0.3; }
+    98% { opacity: 1; }
+  }
+
+  /* Indicateur visuel pour l'état actif */
+  .option-card.clickable.active::after {
+    content: '';
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #4CAF50;
+    box-shadow: 0 0 8px #4CAF50;
+  }
+
+  /* Style pour le check de la copie admin */
+  .option-card.clickable .option-check .fa-check {
+    color: #4CAF50;
+    font-size: 1.1rem;
+  }
+
+  /* Style pour l'icône œil de l'historique */
+  .option-card.clickable .option-check .fa-eye {
+    color: #2196F3;
+    font-size: 1.1rem;
+  }
+  .option-card.clickable:active {
+    transform: translateY(-1px) scale(0.98);
+    transition: transform 0.1s ease;
+  }
+  /* ========== AMÉLIORATION MODAL HISTORIQUE ========== */
+
+  .history-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10010;
+    animation: fadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    backdrop-filter: blur(10px);
+    padding: 20px;
+  }
+
+  .history-modal-container {
+    width: 95%;
+    max-width: 900px;
+    max-height: 90vh;
+    animation: slideUpHistory 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  @keyframes slideUpHistory {
+    from {
+      transform: translateY(60px) scale(0.95);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+  }
+
+  .history-modal {
+    background: #ffffff;
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow: 0 40px 80px rgba(0, 0, 0, 0.4);
+    position: relative;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .history-modal::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, #667eea, #764ba2, #ff9800, #2196f3);
+    background-size: 400% 400%;
+    animation: gradientFlow 3s ease infinite;
+  }
+
+  /* Header amélioré */
+  .history-modal-header {
+    background: linear-gradient(135deg, #2c3e50 0%, #1a2530 100%);
+    padding: 30px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .history-modal-header::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, rgba(102, 126, 234, 0.1) 0%, transparent 70%);
+  }
+
+  .header-content {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .header-icon {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    color: white;
+    box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .header-text h3 {
+    margin: 0;
+    color: white;
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    background: linear-gradient(to right, #ffffff, #e0e7ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .header-text p {
+    margin: 10px 0 0 0;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 1.1rem;
+    font-weight: 400;
+    max-width: 500px;
+    line-height: 1.5;
+  }
+
+  .history-close-btn {
+    background: rgba(255, 255, 255, 0.15);
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    color: white;
+    font-size: 1.4rem;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 2;
+    backdrop-filter: blur(10px);
+  }
+
+  .history-close-btn:hover {
+    background: rgba(255, 255, 255, 0.25);
+    border-color: rgba(255, 255, 255, 0.4);
+    transform: rotate(90deg) scale(1.1);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  }
+
+  /* Contenu amélioré */
+  .history-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 40px;
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  }
+
+  /* État vide */
+  .no-history {
+    text-align: center;
+    padding: 60px 40px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+    border: 2px dashed #e2e8f0;
+  }
+
+  .no-history i {
+    font-size: 4rem;
+    color: #cbd5e0;
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  .no-history h4 {
+    margin: 0 0 15px 0;
+    color: #2d3748;
+    font-size: 1.8rem;
+    font-weight: 700;
+  }
+
+  .no-history p {
+    margin: 0;
+    color: #718096;
+    font-size: 1.1rem;
+    max-width: 400px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* Statistiques améliorées */
+  .history-stats {
+    display: flex;
+    gap: 30px;
+    margin-bottom: 30px;
+    padding: 25px;
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    border-radius: 20px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
+    border: 1px solid #e2e8f0;
+  }
+
+  .history-stats .stat {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex: 1;
+  }
+
+  .history-stats .stat i {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.4rem;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+  }
+
+  .history-stats .stat:nth-child(2) i {
+    background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+  }
+
+  .history-stats .stat span {
+    font-size: 1.1rem;
+    color: #2d3748;
+    font-weight: 600;
+  }
+
+  .history-stats .stat span strong {
+    color: #667eea;
+    font-weight: 800;
+  }
+
+  /* Liste des messages */
+  .history-items {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .history-item {
+    background: white;
+    border-radius: 18px;
+    padding: 30px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+    border: 1px solid #e2e8f0;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .history-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.12);
+    border-color: #667eea;
+  }
+
+  .history-item::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 6px;
+    height: 100%;
+    background: linear-gradient(to bottom, #667eea, #764ba2);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .history-item:hover::before {
+    opacity: 1;
+  }
+
+  .history-item:nth-child(2n)::before {
+    background: linear-gradient(to bottom, #ff9800, #f57c00);
+  }
+
+  .history-item:nth-child(3n)::before {
+    background: linear-gradient(to bottom, #2196f3, #1976d2);
+  }
+
+  /* En-tête de l'item */
+  .item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #f1f5f9;
+  }
+
+  .item-subject {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex: 1;
+  }
+
+  .item-subject i {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #1976d2;
+    font-size: 1.2rem;
+  }
+
+  .item-subject span {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #2c3e50;
+    line-height: 1.4;
+  }
+
+  .item-date {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    min-width: 180px;
+    text-align: center;
+  }
+
+  /* Aperçu du message */
+  .item-preview {
+    background: #f8fafc;
+    padding: 25px;
+    border-radius: 14px;
+    margin-bottom: 25px;
+    border-left: 4px solid #667eea;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: #4a5568;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .item-preview::before {
+    content: '"';
+    position: absolute;
+    top: -20px;
+    left: 15px;
+    font-size: 5rem;
+    color: rgba(102, 126, 234, 0.1);
+    font-family: serif;
+  }
+
+  /* Actions de l'item */
+  .item-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 20px;
+    border-top: 1px dashed #e2e8f0;
+  }
+
+  .btn-reuse {
+    background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+    color: white;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+  }
+
+  .btn-reuse:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(76, 175, 80, 0.4);
+    background: linear-gradient(135deg, #45a049 0%, #4CAF50 100%);
+  }
+
+  .btn-reuse:active {
+    transform: translateY(0);
+  }
+
+  .item-copy {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 24px;
+    background: rgba(102, 126, 234, 0.1);
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: #667eea;
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+  }
+
+  .item-copy.active {
+    background: rgba(76, 175, 80, 0.1);
+    color: #4CAF50;
+    border-color: rgba(76, 175, 80, 0.2);
+  }
+
+  .item-copy i {
+    font-size: 1.1rem;
+  }
+
+  /* Footer amélioré */
+  .history-footer {
+    padding: 30px 40px;
+    background: linear-gradient(135deg, #f8fafc 0%, #edf2f7 100%);
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .history-footer .btn {
+    background: linear-gradient(135deg, #718096 0%, #4a5568 100%);
+    color: white;
+    border: none;
+    padding: 16px 32px;
+    border-radius: 14px;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 15px rgba(113, 128, 150, 0.3);
+    min-width: 160px;
+    justify-content: center;
+  }
+
+  .history-footer .btn:hover {
+    background: linear-gradient(135deg, #4a5568 0%, #2d3748 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(113, 128, 150, 0.4);
+  }
+
+  /* Scrollbar personnalisée */
+  .history-content::-webkit-scrollbar {
+    width: 10px;
+  }
+
+  .history-content::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 5px;
+    margin: 10px 0;
+  }
+
+  .history-content::-webkit-scrollbar-thumb {
+    background: linear-gradient(to bottom, #667eea, #764ba2);
+    border-radius: 5px;
+    border: 2px solid #f1f5f9;
+  }
+
+  .history-content::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(to bottom, #764ba2, #667eea);
+  }
+
+  /* Badge pour nouveau message */
+  .history-item:first-child {
+    position: relative;
+    overflow: visible;
+  }
+
+  .history-item:first-child::after {
+    content: 'NOUVEAU';
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    background: linear-gradient(135deg, #ff4757 0%, #ff3838 100%);
+    color: white;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 15px rgba(255, 71, 87, 0.4);
+    z-index: 1;
+    animation: pulseNew 2s infinite;
+  }
+
+  @keyframes pulseNew {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+
+  /* Indicateur de statut */
+  .item-status {
+    position: absolute;
+    top: 30px;
+    right: 30px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #4CAF50;
+    animation: statusPulse 2s infinite;
+  }
+
+  @keyframes statusPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  .status-text {
+    font-size: 0.85rem;
+    color: #718096;
+    font-weight: 600;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .history-modal-container {
+      width: 98%;
+      margin: 10px;
+      max-height: 95vh;
+    }
+
+    .history-modal-header {
+      padding: 25px;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .header-content {
+      flex-direction: column;
+      text-align: center;
+      gap: 15px;
+    }
+
+    .header-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto;
+    }
+
+    .header-text h3 {
+      font-size: 1.6rem;
+    }
+
+    .header-text p {
+      font-size: 1rem;
+    }
+
+    .history-content {
+      padding: 25px;
+    }
+
+    .history-stats {
+      flex-direction: column;
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .item-header {
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .item-date {
+      width: 100%;
+      min-width: unset;
+    }
+
+    .item-actions {
+      flex-direction: column;
+      gap: 15px;
+      align-items: stretch;
+    }
+
+    .btn-reuse,
+    .item-copy {
+      width: 100%;
+      justify-content: center;
+    }
+
+    .history-item:first-child::after {
+      right: 10px;
+      top: 10px;
+      font-size: 0.7rem;
+      padding: 4px 12px;
+    }
+
+    .history-footer {
+      padding: 25px;
+    }
+
+    .history-footer .btn {
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .history-modal-overlay {
+      padding: 10px;
+    }
+
+    .history-modal {
+      border-radius: 20px;
+    }
+
+    .item-subject {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .item-preview {
+      padding: 20px;
+      font-size: 1rem;
+    }
+
+    .no-history {
+      padding: 40px 20px;
+    }
+
+    .no-history h4 {
+      font-size: 1.5rem;
+    }
+
+    .no-history p {
+      font-size: 1rem;
+    }
+  }
+
+  /* Animation d'entrée pour les items */
+  .history-item {
+    animation: itemSlideIn 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+
+  @keyframes itemSlideIn {
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  .history-item:nth-child(1) { animation-delay: 0.1s; }
+  .history-item:nth-child(2) { animation-delay: 0.2s; }
+  .history-item:nth-child(3) { animation-delay: 0.3s; }
+  .history-item:nth-child(4) { animation-delay: 0.4s; }
+  .history-item:nth-child(5) { animation-delay: 0.5s; }
+  .history-item:nth-child(n+6) { animation-delay: 0.6s; }
+
+  /* Effet de chargement */
+  .history-item.loading {
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: loadingShimmer 1.5s infinite;
+  }
+
+  @keyframes loadingShimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  /* Séparateur temporel */
+  .time-separator {
+    text-align: center;
+    margin: 30px 0;
+    position: relative;
+  }
+
+  .time-separator::before,
+  .time-separator::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 40%;
+    height: 1px;
+    background: linear-gradient(to right, transparent, #cbd5e0, transparent);
+  }
+
+  .time-separator::before {
+    left: 0;
+  }
+
+  .time-separator::after {
+    right: 0;
+  }
+
+  .time-separator span {
+    display: inline-block;
+    background: white;
+    padding: 8px 20px;
+    border-radius: 20px;
+    color: #667eea;
+    font-weight: 700;
+    font-size: 0.9rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    border: 2px solid #e2e8f0;
+    position: relative;
+    z-index: 1;
+  }
+</style>
