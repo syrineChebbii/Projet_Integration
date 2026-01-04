@@ -15,6 +15,13 @@ import { CarSearchComponent } from './components/car-search/car-search.component
 import { CarResultsComponent } from './components/car-results/car-results.component';
 import { DashboardComponent } from './components/dashboard/dashboard.component';
 import { ReclamationFormComponent } from './components/reclamation-form/reclamation-form.component';
+
+// Admin imports
+import { UserListComponent } from './admin/user-list/user-list.component';
+import { UserEditComponent } from './admin/user-edit/user-edit.component';
+import { UserDetailComponent } from './admin/user-detail/user-detail.component';
+import { AdminGuard } from './guards/admin.guard';
+
 export const routes: Routes = [
   { path: '', component: HeroSearchComponent },
   { path: 'login', component: LoginComponent },
@@ -32,8 +39,20 @@ export const routes: Routes = [
   { path: 'cars', component: CarSearchComponent },
   { path: 'car-results', component: CarResultsComponent },
   
-  // AJOUTER CETTE LIGNE POUR LE DASHBOARD ↓
+  // Dashboard
   { path: 'dashboard', component: DashboardComponent },
-  
+
+  // Admin routes
+  { path: 'admin/users', component: UserListComponent, canActivate: [AdminGuard] },
+  { path: 'admin/users/edit/:id', component: UserEditComponent, canActivate: [AdminGuard] },
+  { path: 'admin/users/:id', component: UserDetailComponent },
+  {
+    path: 'admin/users/create',
+    loadComponent: () =>
+      import('./admin/user-create/user-create.component')
+        .then(m => m.UserCreateComponent)
+  },
+
+  // Wildcard route
   { path: '**', redirectTo: '' }
 ];

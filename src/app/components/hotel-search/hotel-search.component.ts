@@ -25,7 +25,6 @@ import { Router, RouterModule } from '@angular/router';
         <div class="header-content">
           <!-- Navigation transparente -->
           <nav class="glass-nav">
-            
             <div class="nav-brand" (click)="goHome()">
               <div class="brand-logo">✈️</div>
               <span class="brand-text">TravelX</span>
@@ -39,7 +38,10 @@ import { Router, RouterModule } from '@angular/router';
                 <span class="btn-icon">🔐</span>
                 Se connecter
               </a>
+<<<<<<< HEAD
               
+=======
+>>>>>>> frontend_CRUD
             </div>
           </nav>
 

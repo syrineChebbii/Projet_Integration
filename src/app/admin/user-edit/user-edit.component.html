@@ -1,0 +1,3159 @@
+<div class="edit-user-container">
+  <!-- Header avec navigation amélioré -->
+  <header class="edit-header">
+    <div class="header-background">
+      <div class="header-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+      </div>
+    </div>
+
+    <div class="header-content">
+      <button class="back-btn" (click)="router.navigate(['/admin/users'])">
+        <div class="back-btn-inner">
+          <i class="fas fa-arrow-left"></i>
+          <span>Retour aux détails</span>
+        </div>
+        <div class="back-btn-effect"></div>
+      </button>
+
+      <div class="header-title">
+        <div class="title-icon">
+          <i class="fas fa-user-edit"></i>
+        </div>
+        <div class="title-text">
+          <h1>Modification d'utilisateur</h1>
+          <p>Mettez à jour les informations de {{ user?.prenom }} {{ user?.nom }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-status" *ngIf="user">
+      <div class="user-badge">
+        <div class="badge-avatar" [style.background]="getAvatarColor(user)">
+          <div class="avatar-inner">
+            {{ getInitials(user) }}
+          </div>
+          <div class="avatar-ring"></div>
+        </div>
+        <div class="badge-info">
+          <span class="badge-name">{{ user.prenom }} {{ user.nom }}</span>
+          <span class="badge-id">
+            <i class="fas fa-hashtag"></i>
+            {{ user.id }}
+          </span>
+        </div>
+        <div class="badge-status">
+          <div class="status-indicator" [class]="getStatusClass(user)"></div>
+          <span class="status-text">{{ getStatusText(user) }}</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenu principal avec animation -->
+  <div class="edit-content" *ngIf="user">
+    <div class="edit-form-card">
+      <!-- En-tête du formulaire avec animation -->
+      <div class="form-header">
+        <div class="form-icon-animated">
+          <div class="icon-circle">
+            <i class="fas fa-user-cog"></i>
+          </div>
+          <div class="icon-particles">
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+          </div>
+        </div>
+
+        <div class="form-title">
+          <h2>
+            <span class="title-highlight">
+              <i class="fas fa-sliders-h"></i>
+              Paramètres du compte
+            </span>
+          </h2>
+          <p class="title-subtext">Modifiez les informations personnelles et les permissions</p>
+          <div class="title-decoration">
+            <div class="decoration-line"></div>
+            <div class="decoration-dot"></div>
+            <div class="decoration-line"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Formulaire -->
+      <form (ngSubmit)="updateUserWithNotification()" #userForm="ngForm" class="user-edit-form">
+
+        <!-- Informations personnelles avec animation -->
+        <div class="form-section animated-section" data-animation="fadeInUp">
+          <div class="section-header">
+            <div class="section-icon">
+              <i class="fas fa-id-card"></i>
+              <div class="icon-glow"></div>
+            </div>
+            <h3>Informations personnelles</h3>
+            <span class="section-badge">
+              <i class="fas fa-asterisk"></i>
+              Obligatoire
+            </span>
+          </div>
+
+          <div class="section-background">
+            <div class="bg-pattern"></div>
+          </div>
+
+          <div class="form-grid">
+            <!-- Nom -->
+            <div class="form-group floating-label">
+              <div class="input-wrapper">
+                <input type="text"
+                       [(ngModel)]="user.nom"
+                       name="nom"
+                       class="form-input floating-input"
+                       required
+                       placeholder=" ">
+                <label class="floating-label-text">
+                  <i class="fas fa-signature"></i>
+                  Nom
+                  <span class="required-star">*</span>
+                </label>
+                <div class="input-line"></div>
+                <div class="input-icon animated-icon">
+                  <i class="fas fa-user"></i>
+                </div>
+              </div>
+              <div class="input-feedback">
+                <i class="fas fa-info-circle"></i>
+                <span>Nom de famille de l'utilisateur</span>
+              </div>
+            </div>
+
+            <!-- Prénom -->
+            <div class="form-group floating-label">
+              <div class="input-wrapper">
+                <input type="text"
+                       [(ngModel)]="user.prenom"
+                       name="prenom"
+                       class="form-input floating-input"
+                       required
+                       placeholder=" ">
+                <label class="floating-label-text">
+                  <i class="fas fa-user-circle"></i>
+                  Prénom
+                  <span class="required-star">*</span>
+                </label>
+                <div class="input-line"></div>
+                <div class="input-icon animated-icon">
+                  <i class="fas fa-user-friends"></i>
+                </div>
+              </div>
+              <div class="input-feedback">
+                <i class="fas fa-info-circle"></i>
+                <span>Prénom de l'utilisateur</span>
+              </div>
+            </div>
+
+            <!-- Sexe -->
+            <div class="form-group floating-label">
+              <div class="input-wrapper">
+                <select [(ngModel)]="user.sexe"
+                        name="sexe"
+                        class="form-select floating-select">
+                  <option value=""></option>
+                  <option value="Homme">Homme</option>
+                  <option value="Femme">Femme</option>
+                  <option value="Autre">Autre</option>
+                </select>
+                <label class="floating-label-text">
+                  <i class="fas fa-transgender"></i>
+                  Sexe
+                </label>
+                <div class="input-line"></div>
+                <div class="input-icon animated-icon">
+                  <i class="fas fa-venus-mars"></i>
+                </div>
+                <div class="select-arrow">
+                  <i class="fas fa-chevron-down"></i>
+                </div>
+              </div>
+              <div class="input-feedback">
+                <i class="fas fa-info-circle"></i>
+                <span>Information facultative</span>
+              </div>
+            </div>
+            <!-- Ajoutez dans la section Informations personnelles -->
+            <div class="form-group floating-label">
+              <div class="input-wrapper">
+                <input type="email"
+                       [(ngModel)]="user.email"
+                       name="email"
+                       class="form-input floating-input"
+                       required
+                       placeholder=" ">
+                <label class="floating-label-text">
+                  <i class="fas fa-envelope"></i>
+                  Email
+                  <span class="required-star">*</span>
+                </label>
+                <div class="input-line"></div>
+                <div class="input-icon animated-icon">
+                  <i class="fas fa-at"></i>
+                </div>
+              </div>
+              <div class="input-feedback">
+                <i class="fas fa-shield-alt"></i>
+                <span>Un email de vérification sera envoyé en cas de modification</span>
+              </div>
+            </div>
+            <div class="form-group floating-label">
+              <div class="input-wrapper">
+                <input type="date"
+                       [(ngModel)]="user.date_naissance"
+                       name="date_naissance"
+                       class="form-input floating-input"
+                       placeholder=" ">
+                <label class="floating-label-text">
+                  <i class="fas fa-birthday-cake"></i>
+                  Date de naissance
+                </label>
+                <div class="input-line"></div>
+                <div class="input-icon animated-icon">
+                  <i class="fas fa-calendar-day"></i>
+                </div>
+              </div>
+            </div>
+            <div class="form-group floating-label">
+              <div class="input-wrapper">
+                <input type="text"
+                       [(ngModel)]="user.nationalite"
+                       name="nationalite"
+                       class="form-input floating-input"
+                       placeholder=" ">
+                <label class="floating-label-text">
+                  <i class="fas fa-globe"></i>
+                  Nationalité
+                </label>
+                <div class="input-line"></div>
+                <div class="input-icon animated-icon">
+                  <i class="fas fa-flag"></i>
+                </div>
+              </div>
+            </div>
+            <div class="form-group floating-label">
+              <div class="input-wrapper">
+                <select [(ngModel)]="user.type_piece_identite"
+                        name="type_piece_identite"
+                        class="form-select floating-select">
+                  <option value=""></option>
+                  <option value="CIN">Carte d'identité nationale</option>
+                  <option value="PASSPORT">Passeport</option>
+                  <option value="PERMIS">Permis de conduire</option>
+                  <option value="CARTE_SEJOUR">Carte de séjour</option>
+                </select>
+                <label class="floating-label-text">
+                  <i class="fas fa-id-badge"></i>
+                  Type de pièce d'identité
+                </label>
+                <div class="input-line"></div>
+                <div class="input-icon animated-icon">
+                  <i class="fas fa-id-card-alt"></i>
+                </div>
+                <div class="select-arrow">
+                  <i class="fas fa-chevron-down"></i>
+                </div>
+              </div>
+            </div>
+            <div class="form-group floating-label">
+              <div class="input-wrapper">
+                <input type="text"
+                       [(ngModel)]="user.numero_piece_identite"
+                       name="numero_piece_identite"
+                       class="form-input floating-input"
+                       placeholder=" ">
+                <label class="floating-label-text">
+                  <i class="fas fa-hashtag"></i>
+                  Numéro de pièce d'identité
+                </label>
+                <div class="input-line"></div>
+                <div class="input-icon animated-icon">
+                  <i class="fas fa-fingerprint"></i>
+                </div>
+              </div>
+              <div class="input-feedback">
+                <i class="fas fa-lock"></i>
+                <span>Information sensible - Stockée de manière sécurisée</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Informations du compte -->
+        <div class="form-section animated-section" data-animation="fadeInUp" data-delay="100">
+          <div class="section-header">
+            <div class="section-icon">
+              <i class="fas fa-shield-alt"></i>
+              <div class="icon-glow"></div>
+            </div>
+            <h3>Paramètres du compte</h3>
+            <span class="section-badge badge-confidential">
+              <i class="fas fa-lock"></i>
+              Confidentialité
+            </span>
+          </div>
+
+          <div class="security-pattern">
+            <div class="pattern-line"></div>
+            <div class="pattern-line"></div>
+            <div class="pattern-line"></div>
+          </div>
+
+          <div class="form-grid">
+            <!-- Rôle avec animation -->
+            <div class="form-group full-width role-selection">
+              <div class="role-selection-header">
+                <label class="form-label">
+                  <i class="fas fa-user-tag"></i>
+                  Rôle utilisateur
+                  <span class="required-star">*</span>
+                </label>
+                <div class="role-hint">
+                  <i class="fas fa-lightbulb"></i>
+                  <span>Sélectionnez le niveau d'accès</span>
+                </div>
+              </div>
+
+              <div class="role-cards">
+                <div class="role-card"
+                     [class.selected]="user.role === 'ROLE_USER'"
+                     (click)="user.role = 'ROLE_USER'">
+                  <div class="card-shine"></div>
+                  <div class="card-content">
+                    <div class="role-icon-wrapper">
+                      <div class="role-icon-circle user">
+                        <i class="fas fa-user"></i>
+                      </div>
+                      <div class="role-icon-badge">
+                        <i class="fas fa-check"></i>
+                      </div>
+                    </div>
+                    <div class="role-details">
+                      <div class="role-title">Utilisateur Standard</div>
+                      <div class="role-description">Accès aux fonctionnalités de base et consultation des données</div>
+                      <div class="role-features">
+                        <span><i class="fas fa-check-circle"></i> Consultation</span>
+                        <span><i class="fas fa-check-circle"></i> Actions limitées</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="role-card admin-card"
+                     [class.selected]="user.role === 'ROLE_ADMIN'"
+                     (click)="user.role = 'ROLE_ADMIN'">
+                  <div class="card-shine"></div>
+                  <div class="card-content">
+                    <div class="role-icon-wrapper">
+                      <div class="role-icon-circle admin">
+                        <i class="fas fa-crown"></i>
+                      </div>
+                      <div class="role-icon-badge">
+                        <i class="fas fa-check"></i>
+                      </div>
+                    </div>
+                    <div class="role-details">
+                      <div class="role-title">Administrateur</div>
+                      <div class="role-description">Accès complet au système avec tous les privilèges</div>
+                      <div class="role-features">
+                        <span><i class="fas fa-check-circle"></i> Administration complète</span>
+                        <span><i class="fas fa-check-circle"></i> Gestion des utilisateurs</span>
+                      </div>
+                    </div>
+                    <div class="role-ribbon">
+                      <i class="fas fa-star"></i>
+                      <span>Recommandé</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <input type="hidden"
+                     [(ngModel)]="user.role"
+                     name="role"
+                     required>
+            </div>
+
+
+          </div>
+        </div>
+
+        <!-- Prévisualisation améliorée -->
+        <!-- Prévisualisation améliorée -->
+        <!-- Prévisualisation améliorée -->
+        <div class="form-section animated-section" data-animation="fadeInUp" data-delay="200">
+          <div class="section-header">
+            <div class="section-icon">
+              <i class="fas fa-eye"></i>
+              <div class="icon-glow"></div>
+            </div>
+            <h3>Aperçu des modifications</h3>
+            <span class="section-badge badge-preview">
+              <i class="fas fa-desktop"></i>
+              Visualisation
+            </span>
+          </div>
+
+          <div class="preview-card-enhanced">
+            <div class="preview-background">
+              <div class="preview-gradient"></div>
+              <div class="preview-pattern"></div>
+            </div>
+
+            <div class="preview-header">
+              <div class="preview-avatar-container">
+                <div class="preview-avatar" [style.background]="getAvatarColor(user)">
+                  <div class="avatar-content">
+                    {{ getInitials(user) }}
+                  </div>
+                  <div class="avatar-halo"></div>
+                </div>
+                <div class="avatar-status" [class]="user.actif !== false ? 'online' : 'offline'"></div>
+              </div>
+
+              <div class="preview-info">
+                <div class="preview-name">
+                  <span class="name-text">{{ user.prenom || 'Prénom' }} {{ user.nom || 'Nom' }}</span>
+                  <div class="name-decoration">
+                    <div class="name-line"></div>
+                    <div class="name-sparkle">
+                      <i class="fas fa-sparkle"></i>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="preview-email" *ngIf="user.email">
+                  <i class="fas fa-envelope"></i>
+                  {{ user.email }}
+                </div>
+
+                <div class="preview-metadata">
+                  <div class="metadata-item" *ngIf="user.sexe">
+                    <i class="fas fa-venus-mars"></i>
+                    <span>{{ user.sexe }}</span>
+                  </div>
+                  <div class="metadata-item" *ngIf="user.date_naissance">
+                    <i class="fas fa-birthday-cake"></i>
+                    <span>{{ user.date_naissance | date:'dd/MM/yyyy' }}</span>
+                  </div>
+                  <div class="metadata-item" *ngIf="user.nationalite">
+                    <i class="fas fa-flag"></i>
+                    <span>{{ user.nationalite }}</span>
+                  </div>
+                </div>
+
+                <div class="preview-role">
+                  <span [class]="'role-badge-enhanced ' + (user.role === 'ROLE_ADMIN' ? 'admin' : 'user')">
+                    <i class="fas" [class.fa-crown]="user.role === 'ROLE_ADMIN'" [class.fa-user]="user.role === 'ROLE_USER'"></i>
+                    {{ user.role === 'ROLE_ADMIN' ? 'ADMINISTRATEUR' : 'UTILISATEUR' }}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Informations essentielles en une seule ligne --><!-- Informations essentielles en une seule ligne -->
+            <div class="preview-essential-info">
+              <div class="essential-grid">
+                <div class="essential-item">
+                  <div class="essential-icon">
+                    <i class="fas fa-user-check"></i> <!-- Icône pour le statut -->
+                  </div>
+                  <div class="essential-content">
+                    <div class="essential-label">Statut du compte</div>
+                    <div class="essential-value" [class]="user.actif !== false ? 'active' : 'inactive'">
+                      <i class="fas" [class.fa-check-circle]="user.actif !== false" [class.fa-times-circle]="user.actif === false"></i>
+                      {{ user.actif !== false ? '● Actif' : '● Inactif' }}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="essential-item">
+                  <div class="essential-icon">
+                    <i class="fas fa-history"></i> <!-- Icône pour la modification -->
+                  </div>
+                  <div class="essential-content">
+                    <div class="essential-label">Modifié le</div>
+                    <div class="essential-value">
+                      <i class="fas fa-calendar-alt"></i>
+                      {{ today | date:'dd/MM/yyyy à HH:mm' }}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="essential-item">
+                  <div class="essential-icon">
+                    <i class="fas fa-id-badge"></i> <!-- Icône pour l'identifiant -->
+                  </div>
+                  <div class="essential-content">
+                    <div class="essential-label">Identifiant</div>
+                    <div class="essential-value">
+                      <i class="fas fa-hashtag"></i>
+                      #{{ user.id }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section identité simplifiée -->
+            <div class="preview-identity-section" *ngIf="user.type_piece_identite || user.numero_piece_identite">
+              <div class="section-divider">
+                <i class="fas fa-id-badge"></i>
+                <span>Informations d'identité</span>
+              </div>
+
+              <div class="identity-grid">
+                <div class="identity-item" *ngIf="user.type_piece_identite">
+                  <div class="identity-icon">
+                    <i class="fas fa-id-card-alt"></i>
+                  </div>
+                  <div class="identity-details">
+                    <div class="identity-type">{{ getPieceIdentiteType(user.type_piece_identite) }}</div>
+                    <div class="identity-number" *ngIf="user.numero_piece_identite">
+                      <i class="fas fa-shield-alt"></i>
+                      Numéro sécurisé : {{ maskSensitiveInfo(user.numero_piece_identite) }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Résumé des modifications -->
+            <div class="preview-changes-summary" *ngIf="showImportantChanges()">
+              <div class="changes-alert">
+                <div class="changes-icon">
+                  <i class="fas fa-sync-alt fa-spin"></i>
+                </div>
+                <div class="changes-content">
+                  <div class="changes-title">Modifications en attente</div>
+                  <div class="changes-message">
+                    Les changements seront appliqués lors de l'enregistrement
+                    <span class="changes-hint">
+                      <i class="fas fa-info-circle"></i>
+                      L'utilisateur sera notifié par email
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions avec effets -->
+        <div class="form-actions-enhanced">
+          <div class="actions-left">
+            <button type="button"
+                    class="btn btn-secondary btn-animated"
+                    (click)="router.navigate(['/admin/users'])">
+              <div class="btn-content">
+                <i class="fas fa-times"></i>
+                <span>Annuler</span>
+              </div>
+              <div class="btn-waves"></div>
+            </button>
+          </div>
+
+          <div class="actions-right">
+            <button type="button"
+                    class="btn btn-outline btn-animated"
+                    (click)="resetForm()">
+              <div class="btn-content">
+                <i class="fas fa-redo"></i>
+                <span>Réinitialiser</span>
+              </div>
+              <div class="btn-sparkles">
+                <i class="fas fa-sparkle"></i>
+                <i class="fas fa-sparkle"></i>
+                <i class="fas fa-sparkle"></i>
+              </div>
+            </button>
+
+            <!-- LIGNE 304 : CORRIGEZ COMME ÇA -->
+            <button type="submit"
+                    class="btn btn-primary btn-animated"
+                    [disabled]="!userForm.valid || isSaving">
+              <div class="btn-content">
+                <i class="fas" [class.fa-save]="!isSaving" [class.fa-spinner]="isSaving" [class.fa-spin]="isSaving"></i>
+                <span>{{ isSaving ? 'Enregistrement...' : 'Enregistrer avec notification' }}</span>
+              </div>
+              <div class="btn-glow"></div>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- État de chargement amélioré -->
+  <div *ngIf="!user" class="loading-state-enhanced">
+    <div class="loading-container">
+      <div class="loading-spinner">
+        <div class="spinner-ring"></div>
+        <div class="spinner-core">
+          <i class="fas fa-user-edit"></i>
+        </div>
+        <div class="spinner-particles">
+          <div class="particle"></div>
+          <div class="particle"></div>
+          <div class="particle"></div>
+        </div>
+      </div>
+      <div class="loading-text">
+        <h3>Chargement des informations utilisateur...</h3>
+        <p>Veuillez patienter pendant que nous préparons le formulaire</p>
+        <div class="loading-dots">
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Styles généraux */
+  .edit-user-container {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    font-family: 'Poppins', sans-serif;
+    padding: 20px;
+  }
+
+  /* Header */
+  .edit-header {
+    background: linear-gradient(135deg, #2c3e50 0%, #1a2530 100%);
+    border-radius: 20px;
+    padding: 30px 40px;
+    margin-bottom: 30px;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .edit-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #667eea, #764ba2, #ff9800);
+  }
+
+  .header-content {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+  }
+
+  .back-btn {
+    background: rgba(255, 255, 255, 0.15);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    color: white;
+    padding: 12px 25px;
+    border-radius: 15px;
+    cursor: pointer;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    backdrop-filter: blur(10px);
+  }
+  /* Styles pour la prévisualisation simplifiée */
+  .preview-essential-info {
+    margin-top: 30px;
+    padding: 25px;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    border: 1px solid rgba(102, 126, 234, 0.1);
+  }
+
+  .essential-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+  }
+
+  .essential-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    background: white;
+    border-radius: 15px;
+    border: 2px solid #f1f5f9;
+    transition: all 0.3s ease;
+  }
+
+  .essential-item:hover {
+    border-color: #667eea;
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(102, 126, 234, 0.1);
+  }
+
+  .essential-icon {
+    width: 45px;
+    height: 45px;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    color: #667eea;
+  }
+
+  .essential-content {
+    flex: 1;
+  }
+
+  .essential-label {
+    font-size: 0.85rem;
+    color: #718096;
+    margin-bottom: 5px;
+  }
+
+  .essential-value i {
+    margin-right: 8px;
+    font-size: 0.9em;
+  }
+
+  .essential-value.active i.fa-check-circle {
+    color: #4CAF50;
+    animation: pulseActive 2s infinite;
+  }
+
+  .essential-value.inactive i.fa-times-circle {
+    color: #F44336;
+  }
+
+  .essential-value i.fa-calendar-alt {
+    color: #667eea;
+  }
+
+  .essential-value i.fa-hashtag {
+    color: #ff9800;
+  }
+
+  /* Animation pour le statut actif */
+  @keyframes pulseActive {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.8; transform: scale(1.1); }
+  }
+
+  .preview-identity-section {
+    margin-top: 25px;
+    padding: 25px;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    border: 1px solid rgba(102, 126, 234, 0.1);
+  }
+
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid rgba(102, 126, 234, 0.1);
+    color: #2c3e50;
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+
+  .section-divider i {
+    color: #667eea;
+    font-size: 1.2rem;
+  }
+
+  .identity-grid {
+    display: grid;
+    gap: 15px;
+  }
+
+  .identity-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+    background: white;
+    border-radius: 15px;
+    border: 2px solid #f1f5f9;
+    transition: all 0.3s ease;
+  }
+
+  .identity-item:hover {
+    border-color: #667eea;
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(102, 126, 234, 0.1);
+  }
+
+  .identity-icon {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, rgba(76, 175, 80, 0.1), rgba(69, 160, 73, 0.1));
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    color: #4CAF50;
+  }
+
+  .identity-details {
+    flex: 1;
+  }
+
+  .identity-type {
+    font-weight: 600;
+    color: #2c3e50;
+    font-size: 1.1rem;
+    margin-bottom: 5px;
+  }
+
+  .identity-number {
+    font-size: 0.9rem;
+    color: #718096;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .identity-number i {
+    color: #4CAF50;
+    font-size: 0.9rem;
+  }
+
+  .preview-changes-summary {
+    margin-top: 25px;
+  }
+
+  .changes-alert {
+    background: linear-gradient(135deg, rgba(255, 193, 7, 0.1), rgba(255, 152, 0, 0.05));
+    border: 2px solid rgba(255, 152, 0, 0.2);
+    border-radius: 15px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    animation: pulseWarning 2s infinite;
+  }
+
+  .changes-icon {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: white;
+  }
+
+  .changes-content {
+    flex: 1;
+  }
+
+  .changes-title {
+    font-weight: 700;
+    color: #f57c00;
+    font-size: 1.1rem;
+    margin-bottom: 5px;
+  }
+
+  .changes-message {
+    color: #ff9800;
+    font-size: 0.95rem;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .changes-hint {
+    font-size: 0.85rem;
+    color: #ff9800;
+    opacity: 0.8;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  @keyframes pulseWarning {
+    0%, 100% { border-color: rgba(255, 152, 0, 0.2); }
+    50% { border-color: rgba(255, 152, 0, 0.4); }
+  }
+
+  /* Styles pour les métadonnées améliorées */
+  .preview-metadata {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 12px 0;
+  }
+
+  .metadata-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(102, 126, 234, 0.08);
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    color: #667eea;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(102, 126, 234, 0.1);
+  }
+
+  .metadata-item:hover {
+    background: rgba(102, 126, 234, 0.12);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.1);
+  }
+
+  .metadata-item i {
+    font-size: 0.85rem;
+    opacity: 0.8;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .essential-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .essential-item {
+      flex-direction: column;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .essential-icon {
+      width: 60px;
+      height: 60px;
+      font-size: 1.5rem;
+    }
+    .essential-icon i {
+      font-size: 1.3rem;
+    }
+    .preview-metadata {
+      justify-content: center;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 15px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .status-badge.active {
+      background: rgba(76, 175, 80, 0.15);
+      color: #4CAF50;
+      border: 1px solid rgba(76, 175, 80, 0.3);
+    }
+
+    .status-badge.inactive {
+      background: rgba(244, 67, 54, 0.15);
+      color: #F44336;
+      border: 1px solid rgba(244, 67, 54, 0.3);
+    }
+
+    /* Option alternative avec des badges stylés */
+    .essential-value.badge-style {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 25px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-top: 5px;
+    }
+
+    .essential-value.badge-style.active {
+      background: linear-gradient(135deg, rgba(76, 175, 80, 0.2), rgba(69, 160, 73, 0.1));
+      color: #4CAF50;
+      border: 2px solid rgba(76, 175, 80, 0.3);
+    }
+
+    .essential-value.badge-style.inactive {
+      background: linear-gradient(135deg, rgba(244, 67, 54, 0.2), rgba(229, 57, 53, 0.1));
+      color: #F44336;
+      border: 2px solid rgba(244, 67, 54, 0.3);
+    }
+
+    .essential-value.badge-style i {
+      font-size: 1.1rem;
+      margin-right: 5px;
+    }
+
+    /* Effet de brillance pour les badges */
+    .essential-value.badge-style::after {
+      content: '';
+      position: absolute;
+      top: -2px;
+      left: -2px;
+      right: -2px;
+      bottom: -2px;
+      background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.3) 50%, transparent 70%);
+      background-size: 200% 100%;
+      border-radius: inherit;
+      animation: shineEffect 3s infinite;
+      z-index: -1;
+    }
+
+    @keyframes shineEffect {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .identity-item {
+      flex-direction: column;
+      text-align: center;
+      gap: 15px;
+    }
+
+    .identity-icon {
+      width: 60px;
+      height: 60px;
+      font-size: 1.5rem;
+    }
+  }
+  .back-btn:hover {
+    background: rgba(255, 255, 255, 0.25);
+    transform: translateX(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  }
+
+  .header-title h1 {
+    margin: 0 0 10px 0;
+    font-size: 2.2rem;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: linear-gradient(to right, #ffffff, #e0e7ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .header-title p {
+    margin: 0;
+    opacity: 0.9;
+    font-size: 1.1rem;
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  .header-status .user-badge {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 15px 25px;
+    border-radius: 15px;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+  }
+
+  .badge-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: white;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    border: 3px solid white;
+  }
+
+  .badge-info {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .badge-name {
+    font-weight: 700;
+    font-size: 1.2rem;
+    margin-bottom: 5px;
+  }
+
+  .badge-id {
+    font-size: 0.9rem;
+    opacity: 0.8;
+  }
+
+  /* Carte formulaire */
+  .edit-form-card {
+    background: white;
+    border-radius: 25px;
+    padding: 40px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+    margin-bottom: 30px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .edit-form-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, #667eea, #764ba2, #ff9800);
+    background-size: 400% 400%;
+    animation: gradientFlow 3s ease infinite;
+  }
+
+  @keyframes gradientFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* En-tête formulaire */
+  .form-header {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    margin-bottom: 40px;
+    padding-bottom: 30px;
+    border-bottom: 2px solid #f1f5f9;
+  }
+
+  .form-icon {
+    width: 70px;
+    height: 70px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    color: white;
+    box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+  }
+
+  .form-title h2 {
+    margin: 0 0 10px 0;
+    color: #2c3e50;
+    font-size: 1.8rem;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .form-title p {
+    margin: 0;
+    color: #666;
+    font-size: 1.05rem;
+  }
+
+  /* Sections */
+  .form-section {
+    margin-bottom: 40px;
+    padding: 30px;
+    background: #f8fafc;
+    border-radius: 20px;
+    border: 2px solid #e2e8f0;
+    transition: all 0.3s ease;
+  }
+
+  .form-section:hover {
+    border-color: #667eea;
+    box-shadow: 0 8px 30px rgba(102, 126, 234, 0.1);
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  .section-header i {
+    color: #667eea;
+    font-size: 1.5rem;
+    width: 40px;
+    height: 40px;
+    background: rgba(102, 126, 234, 0.1);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .section-header h3 {
+    margin: 0;
+    color: #2c3e50;
+    font-size: 1.4rem;
+    flex: 1;
+  }
+
+  .section-badge {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* Grille formulaire */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 25px;
+  }
+
+  .form-group.full-width {
+    grid-column: 1 / -1;
+  }
+
+  /* Champs de formulaire */
+  .form-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 15px;
+    color: #2c3e50;
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+
+  .form-label i {
+    color: #667eea;
+    font-size: 1.2rem;
+  }
+
+  .required {
+    color: #ff4757;
+    margin-left: 5px;
+    font-weight: 800;
+  }
+
+  .input-container {
+    position: relative;
+  }
+
+  .form-input,
+  .form-select {
+    width: 100%;
+    padding: 18px 50px 18px 25px;
+    border: 2px solid #e1e5e9;
+    border-radius: 15px;
+    font-size: 1.05rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    background: white;
+    font-family: 'Poppins', sans-serif;
+    color: #2c3e50;
+  }
+
+  .form-input:focus,
+  .form-select:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+    transform: translateY(-2px);
+  }
+
+  .input-icon {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #667eea;
+    font-size: 1.2rem;
+  }
+
+  .input-hint {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    color: #718096;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    background: rgba(255, 193, 7, 0.08);
+    border-radius: 10px;
+    border-left: 3px solid #ffc107;
+  }
+
+  /* Options de rôle */
+  .role-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+  }
+
+  .role-option {
+    background: white;
+    border: 2px solid #e1e5e9;
+    border-radius: 15px;
+    padding: 25px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    position: relative;
+  }
+
+  .role-option:hover {
+    border-color: #667eea;
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(102, 126, 234, 0.1);
+  }
+
+  .role-option.selected {
+    border-color: #667eea;
+    background: rgba(102, 126, 234, 0.05);
+    box-shadow: 0 10px 25px rgba(102, 126, 234, 0.15);
+  }
+
+  .role-option.admin.selected {
+    border-color: #ff9800;
+    background: rgba(255, 152, 0, 0.05);
+  }
+
+  .role-icon {
+    width: 60px;
+    height: 60px;
+    background: rgba(102, 126, 234, 0.1);
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #667eea;
+    font-size: 1.8rem;
+  }
+
+  .role-icon.admin {
+    background: rgba(255, 152, 0, 0.1);
+    color: #ff9800;
+  }
+
+  .role-details {
+    flex: 1;
+  }
+
+  .role-title {
+    font-weight: 700;
+    color: #2c3e50;
+    font-size: 1.2rem;
+    margin-bottom: 5px;
+  }
+
+  .role-description {
+    color: #718096;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .role-check {
+    color: #667eea;
+    font-size: 1.3rem;
+    opacity: 0;
+    transition: all 0.3s ease;
+  }
+
+  .role-option.selected .role-check {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+
+  .role-option.admin.selected .role-check {
+    color: #ff9800;
+  }
+
+  /* Toggle switch */
+  .status-toggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: white;
+    border: 2px solid #e1e5e9;
+    border-radius: 15px;
+    padding: 20px 25px;
+  }
+
+  .toggle-label span {
+    display: block;
+    font-weight: 700;
+    color: #2c3e50;
+    margin-bottom: 5px;
+  }
+
+  .toggle-label small {
+    color: #718096;
+    font-size: 0.9rem;
+  }
+
+  .toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 60px;
+    height: 34px;
+  }
+
+  .toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: .4s;
+    border-radius: 34px;
+  }
+
+  .toggle-slider:before {
+    position: absolute;
+    content: "";
+    height: 26px;
+    width: 26px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
+  }
+
+  input:checked + .toggle-slider {
+    background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+  }
+
+  input:checked + .toggle-slider:before {
+    transform: translateX(26px);
+  }
+
+  /* Prévisualisation */
+  .preview-card {
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    border: 2px dashed #e2e8f0;
+  }
+
+  .preview-header {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    margin-bottom: 25px;
+    padding-bottom: 25px;
+    border-bottom: 2px solid #f1f5f9;
+  }
+
+  .preview-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: bold;
+    color: white;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    border: 4px solid white;
+  }
+
+  .preview-info {
+    flex: 1;
+  }
+
+  .preview-name {
+    font-weight: 800;
+    color: #2c3e50;
+    font-size: 1.6rem;
+    margin-bottom: 10px;
+  }
+
+  .preview-email {
+    color: #666;
+    font-size: 1.1rem;
+    margin-bottom: 15px;
+  }
+
+  .role-badge {
+    display: inline-block;
+    padding: 8px 20px;
+    border-radius: 20px;
+    font-weight: 800;
+    font-size: 0.9rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .role-badge.user {
+    background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+    color: white;
+  }
+
+  .role-badge.admin {
+    background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+    color: white;
+  }
+
+  .preview-stats {
+    display: flex;
+    gap: 30px;
+  }
+
+  .preview-stats .stat {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #666;
+    font-size: 1rem;
+  }
+
+  .preview-stats .stat i {
+    color: #667eea;
+    font-size: 1.2rem;
+  }
+
+  /* Actions */
+  .form-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 40px;
+    border-top: 2px solid #f1f5f9;
+    margin-top: 40px;
+  }
+
+  .actions-right {
+    display: flex;
+    gap: 20px;
+  }
+
+  .btn {
+    padding: 16px 32px;
+    border: none;
+    border-radius: 15px;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.1);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .btn:hover::before {
+    opacity: 1;
+  }
+
+  .btn-secondary {
+    background: linear-gradient(135deg, #718096 0%, #4a5568 100%);
+    color: white;
+    box-shadow: 0 6px 20px rgba(113, 128, 150, 0.3);
+  }
+
+  .btn-secondary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(113, 128, 150, 0.4);
+  }
+
+  .btn-outline {
+    background: transparent;
+    border: 2px solid #e1e5e9;
+    color: #718096;
+  }
+
+  .btn-outline:hover {
+    border-color: #667eea;
+    color: #667eea;
+    background: rgba(102, 126, 234, 0.05);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.1);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+    padding: 18px 40px;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 35px rgba(102, 126, 234, 0.4);
+    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+
+  /* État de chargement */
+  .loading-state {
+    text-align: center;
+    padding: 80px 40px;
+    background: white;
+    border-radius: 25px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+  }
+
+  .spinner {
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #667eea;
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    animation: spin 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    margin: 0 auto 25px;
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.2);
+  }
+
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  .loading-state p {
+    margin: 0;
+    color: #2c3e50;
+    font-size: 1.2rem;
+    font-weight: 500;
+  }
+
+  /* Responsive */
+  @media (max-width: 1024px) {
+    .form-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .role-options {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .edit-header {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 25px;
+    }
+
+    .header-content {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 20px;
+      width: 100%;
+    }
+
+    .header-title h1 {
+      font-size: 1.8rem;
+    }
+
+    .edit-form-card {
+      padding: 25px;
+    }
+
+    .form-header {
+      flex-direction: column;
+      text-align: center;
+      gap: 20px;
+    }
+
+    .form-actions {
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .actions-right {
+      width: 100%;
+      flex-direction: column;
+    }
+
+    .btn {
+      width: 100%;
+      justify-content: center;
+    }
+
+    .preview-stats {
+      flex-direction: column;
+      gap: 15px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .edit-user-container {
+      padding: 10px;
+    }
+
+    .edit-form-card {
+      padding: 20px;
+    }
+
+    .form-section {
+      padding: 20px;
+    }
+
+    .preview-header {
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .role-option {
+      flex-direction: column;
+      text-align: center;
+    }
+  }
+
+  /* ========== AMÉLIORATIONS VISUELLES ========== */
+
+  /* Header amélioré */
+  .edit-header {
+    position: relative;
+    z-index: 1;
+  }
+
+  .header-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+    border-radius: 20px;
+  }
+
+  .header-shapes {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+  }
+
+  .shape {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    animation: float 20s infinite linear;
+  }
+
+  .shape-1 {
+    width: 200px;
+    height: 200px;
+    top: -50px;
+    right: -50px;
+    animation-delay: 0s;
+  }
+
+  .shape-2 {
+    width: 150px;
+    height: 150px;
+    bottom: -30px;
+    left: -30px;
+    animation-delay: -5s;
+  }
+
+  .shape-3 {
+    width: 100px;
+    height: 100px;
+    top: 50%;
+    right: 20%;
+    animation-delay: -10s;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    25% { transform: translate(10px, -10px) rotate(90deg); }
+    50% { transform: translate(0, 20px) rotate(180deg); }
+    75% { transform: translate(-10px, -10px) rotate(270deg); }
+  }
+
+  .back-btn {
+    position: relative;
+    overflow: hidden;
+    padding: 0;
+  }
+
+  .back-btn-inner {
+    position: relative;
+    z-index: 2;
+    padding: 12px 25px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .back-btn-effect {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.2) 50%, transparent 70%);
+    background-size: 200% 100%;
+    animation: shine 3s infinite;
+  }
+
+  @keyframes shine {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  .title-icon {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1));
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    color: white;
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  }
+
+  .badge-avatar .avatar-inner {
+    position: relative;
+    z-index: 2;
+  }
+
+  .avatar-ring {
+    position: absolute;
+    top: -5px;
+    left: -5px;
+    right: -5px;
+    bottom: -5px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    animation: pulseRing 2s infinite;
+  }
+
+  @keyframes pulseRing {
+    0% { transform: scale(1); opacity: 0.5; }
+    50% { transform: scale(1.1); opacity: 0.2; }
+    100% { transform: scale(1); opacity: 0.5; }
+  }
+
+  .badge-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .status-indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    animation: statusPulse 2s infinite;
+  }
+
+  .status-indicator.active { background: #4CAF50; }
+  .status-indicator.inactive { background: #F44336; }
+  .status-indicator.pending { background: #FF9800; }
+
+  @keyframes statusPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  .status-text {
+    font-size: 0.85rem;
+    opacity: 0.9;
+  }
+
+  /* Form header amélioré */
+  .form-icon-animated {
+    position: relative;
+    width: 90px;
+    height: 90px;
+  }
+
+  .icon-circle {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    color: white;
+    position: relative;
+    z-index: 2;
+    box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+    animation: iconFloat 3s ease-in-out infinite;
+  }
+
+  @keyframes iconFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .icon-particles {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+  }
+
+  .particle {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: rgba(102, 126, 234, 0.3);
+    border-radius: 50%;
+    animation: particleFloat 3s infinite linear;
+  }
+
+  .particle:nth-child(1) {
+    top: -5px;
+    left: 20%;
+    animation-delay: 0s;
+  }
+
+  .particle:nth-child(2) {
+    top: 30%;
+    right: -5px;
+    animation-delay: -1s;
+  }
+
+  .particle:nth-child(3) {
+    bottom: -5px;
+    left: 60%;
+    animation-delay: -2s;
+  }
+
+  @keyframes particleFloat {
+    0% { transform: translate(0, 0) scale(1); opacity: 0.5; }
+    50% { transform: translate(20px, -20px) scale(0.5); opacity: 1; }
+    100% { transform: translate(0, 0) scale(1); opacity: 0.5; }
+  }
+
+  .title-highlight {
+    background: linear-gradient(45deg, #667eea, #764ba2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    position: relative;
+    display: inline-block;
+  }
+
+  .title-decoration {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-top: 15px;
+  }
+
+  .decoration-line {
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #667eea, transparent);
+    flex: 1;
+  }
+
+  .decoration-dot {
+    width: 8px;
+    height: 8px;
+    background: #ff9800;
+    border-radius: 50%;
+    animation: dotPulse 2s infinite;
+  }
+
+  @keyframes dotPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.5); opacity: 0.5; }
+  }
+
+  /* Sections animées */
+  .animated-section {
+    opacity: 0;
+    transform: translateY(30px);
+    animation: fadeInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  @keyframes fadeInUp {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .section-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 20px;
+    overflow: hidden;
+    z-index: -1;
+  }
+
+  .bg-pattern {
+    position: absolute;
+    width: 200%;
+    height: 200%;
+    background-image:
+      radial-gradient(circle at 25% 25%, rgba(102, 126, 234, 0.05) 2px, transparent 2px),
+      radial-gradient(circle at 75% 75%, rgba(118, 75, 162, 0.05) 2px, transparent 2px);
+    background-size: 50px 50px;
+    animation: patternMove 20s linear infinite;
+  }
+
+  @keyframes patternMove {
+    0% { transform: translate(0, 0); }
+    100% { transform: translate(-50px, -50px); }
+  }
+
+  /* Inputs flottants améliorés */
+  .floating-label {
+    position: relative;
+  }
+
+  .input-wrapper {
+    position: relative;
+    margin-bottom: 5px;
+  }
+
+  .floating-input,
+  .floating-select {
+    background: transparent !important;
+    border: none !important;
+    padding: 25px 50px 10px 25px !important;
+    height: 60px;
+  }
+
+  .floating-label-text {
+    position: absolute;
+    top: 20px;
+    left: 25px;
+    color: #718096;
+    font-size: 1rem;
+    font-weight: 500;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .floating-input:focus + .floating-label-text,
+  .floating-input:not(:placeholder-shown) + .floating-label-text,
+  .floating-select:focus + .floating-label-text,
+  .floating-select:not(:placeholder-shown) + .floating-label-text {
+    top: 10px;
+    font-size: 0.85rem;
+    color: #667eea;
+  }
+
+  .input-line {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #667eea, transparent);
+    transform: scaleX(0);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .floating-input:focus ~ .input-line,
+  .floating-select:focus ~ .input-line {
+    transform: scaleX(1);
+  }
+
+  .animated-icon {
+    animation: iconWiggle 2s infinite;
+  }
+
+  @keyframes iconWiggle {
+    0%, 100% { transform: translateY(-50%) rotate(0); }
+    25% { transform: translateY(-50%) rotate(-5deg); }
+    75% { transform: translateY(-50%) rotate(5deg); }
+  }
+
+  .select-arrow {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #667eea;
+    transition: transform 0.3s ease;
+  }
+
+  .floating-select:focus ~ .select-arrow {
+    transform: translateY(-50%) rotate(180deg);
+  }
+
+  .input-feedback {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: rgba(255, 193, 7, 0.1);
+    border-radius: 8px;
+    font-size: 0.85rem;
+    color: #ffc107;
+    margin-top: 5px;
+    border-left: 3px solid #ffc107;
+  }
+
+  /* Rôles améliorés */
+  .role-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 25px;
+    margin-top: 20px;
+  }
+
+  .role-card {
+    background: linear-gradient(145deg, #ffffff, #f5f7fa);
+    border-radius: 20px;
+    padding: 30px;
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    border: 2px solid #e2e8f0;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+  }
+
+  .role-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(102, 126, 234, 0.15);
+    border-color: #667eea;
+  }
+
+  .role-card.selected {
+    border-color: #667eea;
+    background: linear-gradient(145deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+    box-shadow: 0 20px 40px rgba(102, 126, 234, 0.2);
+  }
+
+  .admin-card.selected {
+    border-color: #ff9800;
+    background: linear-gradient(145deg, rgba(255, 152, 0, 0.05), rgba(245, 124, 0, 0.05));
+  }
+
+  .card-shine {
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+    transition: left 0.8s ease;
+  }
+
+  .role-card:hover .card-shine {
+    left: 100%;
+  }
+
+  .role-icon-wrapper {
+    position: relative;
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 20px;
+  }
+
+  .role-icon-circle {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    transition: all 0.3s ease;
+  }
+
+  .role-icon-circle.user {
+    background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+    color: white;
+  }
+
+  .role-icon-circle.admin {
+    background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+    color: white;
+  }
+
+  .role-icon-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    width: 30px;
+    height: 30px;
+    background: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #667eea;
+    font-size: 0.9rem;
+    border: 2px solid #667eea;
+    opacity: 0;
+    transform: scale(0);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .role-card.selected .role-icon-badge {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .admin-card.selected .role-icon-badge {
+    color: #ff9800;
+    border-color: #ff9800;
+  }
+
+  .role-features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+  }
+
+  .role-features span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(102, 126, 234, 0.1);
+    padding: 5px 12px;
+    border-radius: 15px;
+    font-size: 0.85rem;
+    color: #667eea;
+  }
+
+  .admin-card .role-features span {
+    background: rgba(255, 152, 0, 0.1);
+    color: #ff9800;
+  }
+
+  .role-ribbon {
+    position: absolute;
+    top: 20px;
+    right: -30px;
+    background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+    color: white;
+    padding: 8px 40px;
+    transform: rotate(45deg);
+    font-size: 0.8rem;
+    font-weight: 700;
+    box-shadow: 0 4px 15px rgba(255, 152, 0, 0.3);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  /* Status toggle amélioré */
+  .status-toggle-enhanced {
+    background: white;
+    border-radius: 20px;
+    padding: 25px;
+    border: 2px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.3s ease;
+  }
+
+  .status-toggle-enhanced:hover {
+    border-color: #667eea;
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.1);
+  }
+
+  .toggle-content {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .toggle-icon {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: #667eea;
+  }
+
+  .toggle-switch-enhanced {
+    position: relative;
+    width: 70px;
+    height: 36px;
+  }
+
+  .toggle-switch-enhanced input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .toggle-track {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #e2e8f0;
+    border-radius: 18px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+
+  .toggle-thumb {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 30px;
+    height: 30px;
+    background: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #718096;
+    font-size: 0.8rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  }
+
+  .toggle-switch-enhanced input:checked + .toggle-track {
+    background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+  }
+
+  .toggle-switch-enhanced input:checked + .toggle-track .toggle-thumb {
+    transform: translateX(34px);
+    color: #4CAF50;
+  }
+
+  /* Prévisualisation améliorée */
+  .preview-card-enhanced {
+    position: relative;
+    background: white;
+    border-radius: 25px;
+    padding: 40px;
+    overflow: hidden;
+    border: 2px solid #e2e8f0;
+  }
+
+  .preview-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1;
+  }
+
+  .preview-gradient {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 150px;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+  }
+
+  .preview-pattern {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image:
+      radial-gradient(circle at 10% 20%, rgba(102, 126, 234, 0.02) 1px, transparent 1px),
+      radial-gradient(circle at 90% 80%, rgba(118, 75, 162, 0.02) 1px, transparent 1px);
+    background-size: 30px 30px;
+  }
+
+  .preview-avatar-container {
+    position: relative;
+    width: 100px;
+    height: 100px;
+    margin-right: 30px;
+  }
+
+  .preview-avatar {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: white;
+    position: relative;
+    z-index: 2;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+  }
+
+  .avatar-halo {
+    position: absolute;
+    top: -10px;
+    left: -10px;
+    right: -10px;
+    bottom: -10px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, #667eea, #764ba2, #ff9800, #667eea);
+    animation: haloRotate 10s linear infinite;
+    filter: blur(10px);
+    opacity: 0.3;
+  }
+
+  @keyframes haloRotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .avatar-status {
+    position: absolute;
+    bottom: 5px;
+    right: 5px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 3px solid white;
+    z-index: 3;
+  }
+
+  .avatar-status.online {
+    background: #4CAF50;
+    animation: statusBlink 2s infinite;
+  }
+
+  .avatar-status.offline {
+    background: #F44336;
+  }
+
+  @keyframes statusBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  .name-decoration {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .name-line {
+    height: 2px;
+    background: linear-gradient(90deg, #667eea, transparent);
+    flex: 1;
+  }
+
+  .name-sparkle {
+    color: #ff9800;
+    animation: sparkleTwinkle 1.5s infinite;
+  }
+
+  @keyframes sparkleTwinkle {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.2); }
+  }
+
+  .role-badge-enhanced {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 25px;
+    border-radius: 25px;
+    font-weight: 800;
+    font-size: 0.95rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+  }
+
+  .role-badge-enhanced.user {
+    background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+    color: white;
+  }
+
+  .role-badge-enhanced.admin {
+    background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+    color: white;
+    animation: badgeGlow 2s infinite alternate;
+  }
+
+  @keyframes badgeGlow {
+    from { box-shadow: 0 8px 20px rgba(255, 152, 0, 0.2); }
+    to { box-shadow: 0 8px 30px rgba(255, 152, 0, 0.4); }
+  }
+
+  .preview-stats-enhanced {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 25px;
+    margin-top: 40px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .stat-card {
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 25px;
+    border: 1px solid rgba(102, 126, 234, 0.1);
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+  }
+
+  .stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(102, 126, 234, 0.15);
+  }
+
+  .stat-icon {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: #667eea;
+    margin-bottom: 15px;
+  }
+
+  .stat-content {
+    margin-bottom: 15px;
+  }
+
+  .stat-label {
+    font-size: 0.9rem;
+    color: #718096;
+    margin-bottom: 5px;
+  }
+
+  .stat-value {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #2c3e50;
+  }
+
+  .stat-value.active { color: #4CAF50; }
+  .stat-value.inactive { color: #F44336; }
+
+  .stat-decoration {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+  }
+
+  .stat-card:hover .stat-decoration {
+    transform: scaleX(1);
+  }
+
+  /* Actions améliorées */
+  .form-actions-enhanced {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 50px;
+    border-top: 2px solid #f1f5f9;
+    margin-top: 50px;
+    position: relative;
+  }
+
+  .form-actions-enhanced::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #667eea, #764ba2, transparent);
+  }
+
+  .btn-animated {
+    position: relative;
+    overflow: visible !important;
+    border: none;
+    padding: 18px 35px;
+    border-radius: 15px;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 1;
+  }
+
+  .btn-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .btn-waves {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 15px;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  .btn-waves::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+  }
+
+  .btn-animated:hover .btn-waves::before {
+    width: 300px;
+    height: 300px;
+  }
+
+  .btn-sparkles {
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    display: flex;
+    gap: 3px;
+    opacity: 0;
+    transition: all 0.3s ease;
+  }
+
+  .btn-animated:hover .btn-sparkles {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .btn-sparkles i {
+    font-size: 0.7rem;
+    color: #ff9800;
+    animation: sparkleFloat 1s infinite alternate;
+  }
+
+  .btn-sparkles i:nth-child(2) { animation-delay: -0.3s; }
+  .btn-sparkles i:nth-child(3) { animation-delay: -0.6s; }
+
+  @keyframes sparkleFloat {
+    0% { transform: translateY(0) rotate(0); }
+    100% { transform: translateY(-5px) rotate(180deg); }
+  }
+
+  .btn-glow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    filter: blur(20px);
+  }
+
+  .btn-primary:hover .btn-glow {
+    opacity: 0.5;
+  }
+
+  .btn-progress {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: inherit;
+    border-radius: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .btn-primary:disabled .btn-progress {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .progress-circle {
+    width: 30px;
+    height: 30px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+
+  /* Loading state amélioré */
+  .loading-state-enhanced {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.95);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    backdrop-filter: blur(10px);
+  }
+
+  .loading-container {
+    text-align: center;
+    max-width: 500px;
+    padding: 50px;
+  }
+
+  .loading-spinner {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 40px;
+  }
+
+  .spinner-ring {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border: 4px solid transparent;
+    border-top-color: #667eea;
+    border-right-color: #764ba2;
+    border-bottom-color: #ff9800;
+    border-radius: 50%;
+    animation: spin 1.5s linear infinite;
+  }
+
+  .spinner-core {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    right: 20px;
+    bottom: 20px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    color: white;
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .spinner-particles {
+    position: absolute;
+    top: -10px;
+    left: -10px;
+    right: -10px;
+    bottom: -10px;
+  }
+
+  .spinner-particles .particle {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: rgba(102, 126, 234, 0.6);
+    border-radius: 50%;
+    animation: particleOrbit 3s linear infinite;
+  }
+
+  .spinner-particles .particle:nth-child(1) {
+    top: 0;
+    left: 50%;
+    animation-delay: 0s;
+  }
+
+  .spinner-particles .particle:nth-child(2) {
+    top: 30%;
+    right: 0;
+    animation-delay: -1s;
+  }
+
+  .spinner-particles .particle:nth-child(3) {
+    bottom: 0;
+    left: 30%;
+    animation-delay: -2s;
+  }
+
+  @keyframes particleOrbit {
+    0% { transform: rotate(0deg) translateX(60px) rotate(0deg); }
+    100% { transform: rotate(360deg) translateX(60px) rotate(-360deg); }
+  }
+
+  .loading-text h3 {
+    color: white;
+    font-size: 1.8rem;
+    margin-bottom: 15px;
+    font-weight: 600;
+  }
+
+  .loading-text p {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 1.1rem;
+    margin-bottom: 30px;
+  }
+
+  .loading-dots {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .loading-dots .dot {
+    width: 12px;
+    height: 12px;
+    background: #667eea;
+    border-radius: 50%;
+    animation: dotBounce 1.4s infinite ease-in-out both;
+  }
+
+  .loading-dots .dot:nth-child(1) { animation-delay: -0.32s; }
+  .loading-dots .dot:nth-child(2) { animation-delay: -0.16s; }
+
+  @keyframes dotBounce {
+    0%, 80%, 100% { transform: scale(0); }
+    40% { transform: scale(1); }
+  }
+
+  /* Responsive amélioré */
+  @media (max-width: 768px) {
+    .role-cards {
+      grid-template-columns: 1fr;
+    }
+
+    .preview-stats-enhanced {
+      grid-template-columns: 1fr;
+    }
+
+    .form-actions-enhanced {
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .actions-left,
+    .actions-right {
+      width: 100%;
+    }
+
+    .actions-right {
+      flex-direction: column;
+    }
+
+    .btn-animated {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+
+  /* Ajoutez des classes pour les méthodes supplémentaires */
+  .badge-confidential {
+    background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%) !important;
+  }
+
+  .badge-preview {
+    background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%) !important;
+  }
+
+  /* Animation d'entrée pour les sections avec délai */
+  .animated-section[data-delay="100"] {
+    animation-delay: 0.1s;
+  }
+
+  .animated-section[data-delay="200"] {
+    animation-delay: 0.2s;
+  }
+
+  .animated-section[data-delay="300"] {
+    animation-delay: 0.3s;
+  }
+  /* Styles pour la nouvelle prévisualisation */
+  .preview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 30px;
+    margin-top: 30px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .preview-column {
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 25px;
+    border: 1px solid rgba(102, 126, 234, 0.1);
+  }
+
+  .column-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid rgba(102, 126, 234, 0.1);
+    color: #2c3e50;
+    font-weight: 700;
+    font-size: 1.2rem;
+  }
+
+  .column-title i {
+    color: #667eea;
+    font-size: 1.3rem;
+  }
+
+  .preview-metadata {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin: 15px 0;
+  }
+
+  .metadata-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(102, 126, 234, 0.1);
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    color: #667eea;
+  }
+
+  .metadata-item i {
+    font-size: 0.9rem;
+  }
+
+  .identity-info {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .info-card {
+    background: white;
+    border-radius: 15px;
+    padding: 20px;
+    border: 2px solid #f1f5f9;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .info-card:hover {
+    border-color: #667eea;
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(102, 126, 234, 0.1);
+  }
+
+  .info-icon {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    color: #667eea;
+  }
+
+  .info-icon.secure {
+    background: linear-gradient(135deg, rgba(76, 175, 80, 0.1), rgba(69, 160, 73, 0.1));
+    color: #4CAF50;
+  }
+
+  .info-content {
+    flex: 1;
+  }
+
+  .info-label {
+    font-size: 0.85rem;
+    color: #718096;
+    margin-bottom: 5px;
+  }
+
+  .info-value {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #2c3e50;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .secure-text {
+    color: #4CAF50;
+  }
+
+  .info-note {
+    font-size: 0.8rem;
+    color: #94a3b8;
+    margin-top: 5px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .validation-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 15px;
+    border-radius: 15px;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .validation-status.validated {
+    background: rgba(76, 175, 80, 0.1);
+    color: #4CAF50;
+  }
+
+  .stat-note {
+    font-size: 0.85rem;
+    color: #94a3b8;
+    margin-top: 5px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .status-description {
+    font-size: 0.85rem;
+    color: #718096;
+    margin-top: 3px;
+  }
+
+  .preview-alert {
+    margin-top: 30px;
+    background: linear-gradient(135deg, rgba(255, 193, 7, 0.1), rgba(255, 152, 0, 0.1));
+    border: 2px solid rgba(255, 152, 0, 0.2);
+    border-radius: 15px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    animation: pulseWarning 2s infinite;
+  }
+
+  @keyframes pulseWarning {
+    0%, 100% { border-color: rgba(255, 152, 0, 0.2); }
+    50% { border-color: rgba(255, 152, 0, 0.4); }
+  }
+
+  .alert-icon {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: white;
+  }
+
+  .alert-content {
+    flex: 1;
+  }
+
+  .alert-title {
+    font-weight: 700;
+    color: #f57c00;
+    font-size: 1.1rem;
+    margin-bottom: 5px;
+  }
+
+  .alert-message {
+    color: #ff9800;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+</style>

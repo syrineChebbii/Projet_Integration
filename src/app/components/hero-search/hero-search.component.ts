@@ -35,13 +35,13 @@ import { RouterModule, Router } from '@angular/router';
                 Hôtels
               </a>
               <a routerLink="/reclamation" class="nav-link">
-  <span class="nav-icon">⚠️</span>
-  Réclamation
-</a>
+                <span class="nav-icon">⚠️</span>
+                Réclamation
+              </a>
               <a routerLink="/dashboard" class="nav-link">
-    <span class="nav-icon">📊</span>
-    Dashboard
-  </a>
+                <span class="nav-icon">📊</span>
+                Dashboard
+              </a>
               <a routerLink="/cars" class="nav-link">
                 <span class="nav-icon">🚗</span>
                 Voitures

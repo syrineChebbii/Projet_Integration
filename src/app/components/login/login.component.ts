@@ -65,11 +65,13 @@ import { Router } from '@angular/router';
               <form (ngSubmit)="login()" class="login-form">
                 <div class="input-group">
                   <div class="input-wrapper">
-                    <input 
-                      type="email" 
-                      [(ngModel)]="email" 
+
+                    <input
+                      type="email"
+                      [(ngModel)]="email"
                       name="email"
-                      required 
+                      required
+
                       placeholder="Adresse email"
                       class="form-input">
                     <span class="input-label">Email</span>
@@ -78,11 +80,13 @@ import { Router } from '@angular/router';
 
                 <div class="input-group">
                   <div class="input-wrapper">
-                    <input 
-                      type="password" 
-                      [(ngModel)]="password" 
+
+                    <input
+                      type="password"
+                      [(ngModel)]="password"
                       name="password"
-                      required 
+                      required
+
                       placeholder="Mot de passe"
                       class="form-input">
                     <span class="input-label">Mot de passe</span>
@@ -583,13 +587,19 @@ export class LoginComponent {
 
   login() {
     this.authService.login(this.email, this.password).subscribe({
-      next: (res) => {
-        console.log('Connexion réussie', res);
-        this.router.navigate(['/profil']);
+      next: (response) => {
+        console.log('Connexion réussie', response);
+
+        // Redirection selon rôle
+        if (response.role === 'ROLE_ADMIN') {
+          this.router.navigate(['/admin/users']);
+        } else {
+          this.router.navigate(['/profil']);
+        }
       },
       error: (err) => {
         console.error(err);
-        this.errorMessage = 'Email ou mot de passe incorrect';
+        this.errorMessage = err.error || 'Email ou mot de passe incorrect';
       }
     });
   }
