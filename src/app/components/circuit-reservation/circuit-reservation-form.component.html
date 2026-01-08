@@ -1,0 +1,304 @@
+<!-- src/app/components/circuit-reservation/circuit-reservation-form/circuit-reservation-form.component.html -->
+<div class="reservation-container">
+  <div class="reservation-header">
+    <h1>Réservation de Circuit</h1>
+    <p *ngIf="circuit">Réservation pour : {{ circuit.nom }}</p>
+  </div>
+
+  <div *ngIf="loading && !circuit" class="loading">
+    <div class="spinner"></div>
+    <p>Chargement des détails du circuit...</p>
+  </div>
+
+  <div *ngIf="error" class="error-alert">
+    {{ error }}
+  </div>
+
+  <div *ngIf="circuit" class="reservation-content">
+    <!-- Circuit Details -->
+    <div class="circuit-summary">
+      <div class="circuit-image-placeholder">
+        <div class="placeholder-icon">🏞️</div>
+      </div>
+      <div class="circuit-info">
+        <h3>{{ circuit.nom }}</h3>
+        <p class="circuit-description">{{ circuit.description }}</p>
+        <div class="circuit-details">
+          <span class="detail-item">
+            <i class="fas fa-calendar-alt"></i>
+            {{ circuit.duree }} jours
+          </span>
+          <span class="detail-item">
+            <i class="fas fa-tag"></i>
+            {{ circuit.prix | currency:'EUR':'symbol' }} / personne
+          </span>
+          <span class="detail-item">
+            <i class="fas fa-map-marker-alt"></i>
+            {{ circuit.typeCircuit }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reservation Form -->
+    <form [formGroup]="reservationForm" (ngSubmit)="onSubmit()" class="reservation-form">
+
+      <!-- Date et Participants -->
+      <div class="form-section">
+        <h3>Dates et Participants</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="departureDate">Date de départ *</label>
+            <input
+              type="date"
+              id="departureDate"
+              formControlName="departureDate"
+              [min]="today"
+              class="form-control"
+              [class.is-invalid]="reservationForm.get('departureDate')?.invalid && reservationForm.get('departureDate')?.touched">
+            <div *ngIf="reservationForm.get('departureDate')?.invalid && reservationForm.get('departureDate')?.touched"
+                 class="invalid-feedback">
+              La date de départ est requise
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="participants">Nombre de participants *</label>
+            <input
+              type="number"
+              id="participants"
+              formControlName="participants"
+              min="1"
+              max="20"
+              (change)="onParticipantsChange()"
+              class="form-control"
+              [class.is-invalid]="reservationForm.get('participants')?.invalid && reservationForm.get('participants')?.touched">
+            <div *ngIf="reservationForm.get('participants')?.invalid && reservationForm.get('participants')?.touched"
+                 class="invalid-feedback">
+              Nombre de participants requis (1-20)
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn-check-availability" (click)="checkAvailability()" [disabled]="loading">
+          {{ loading ? 'Vérification...' : 'Vérifier disponibilité' }}
+        </button>
+      </div>
+
+      <!-- Informations de contact -->
+      <div class="form-section">
+        <h3>Informations de contact</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="contactName">Nom complet *</label>
+            <input
+              type="text"
+              id="contactName"
+              formControlName="contactName"
+              class="form-control"
+              [class.is-invalid]="reservationForm.get('contactName')?.invalid && reservationForm.get('contactName')?.touched">
+            <div *ngIf="reservationForm.get('contactName')?.invalid && reservationForm.get('contactName')?.touched"
+                 class="invalid-feedback">
+              Le nom complet est requis
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="contactEmail">Email *</label>
+            <input
+              type="email"
+              id="contactEmail"
+              formControlName="contactEmail"
+              class="form-control"
+              [class.is-invalid]="reservationForm.get('contactEmail')?.invalid && reservationForm.get('contactEmail')?.touched">
+            <div *ngIf="reservationForm.get('contactEmail')?.invalid && reservationForm.get('contactEmail')?.touched"
+                 class="invalid-feedback">
+              Un email valide est requis
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="contactPhone">Téléphone *</label>
+            <input
+              type="tel"
+              id="contactPhone"
+              formControlName="contactPhone"
+              class="form-control"
+              placeholder="+33 1 23 45 67 89"
+              [class.is-invalid]="reservationForm.get('contactPhone')?.invalid && reservationForm.get('contactPhone')?.touched">
+            <div *ngIf="reservationForm.get('contactPhone')?.invalid && reservationForm.get('contactPhone')?.touched"
+                 class="invalid-feedback">
+              Un numéro de téléphone valide est requis
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="promoCode">Code promo (optionnel)</label>
+            <div class="promo-input">
+              <input
+                type="text"
+                id="promoCode"
+                formControlName="promoCode"
+                class="form-control"
+                placeholder="ex: CIRCUIT20">
+              <button type="button" class="btn-apply-promo" (click)="applyPromoCode()">Appliquer</button>
+            </div>
+            <small class="promo-hint">
+              Codes disponibles : CIRCUIT20 (-20%), CIRCUIT10 (-10%), TRAVEL15 (-15%)
+            </small>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="pickupPoint">Lieu de prise en charge</label>
+            <input
+              type="text"
+              id="pickupPoint"
+              formControlName="pickupPoint"
+              class="form-control"
+              placeholder="Adresse précise">
+          </div>
+
+          <div class="form-group">
+            <label for="pickupZone">Zone (optionnel)</label>
+            <input
+              type="text"
+              id="pickupZone"
+              formControlName="pickupZone"
+              class="form-control"
+              placeholder="Ex: Centre-ville, Gare...">
+          </div>
+        </div>
+      </div>
+
+      <!-- Liste des participants -->
+      <div class="form-section">
+        <h3>Participants ({{ participantsList.length }})</h3>
+
+        <div formArrayName="participantsList">
+          <div *ngFor="let participant of participantsList.controls; let i = index" class="participant-card">
+            <div class="participant-header">
+              <h4>Participant {{ i + 1 }}</h4>
+              <button *ngIf="i > 0" type="button" class="btn-remove" (click)="removeParticipant(i)">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+
+            <div [formGroupName]="i" class="participant-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Prénom *</label>
+                  <input
+                    type="text"
+                    formControlName="firstName"
+                    class="form-control"
+                    [class.is-invalid]="participant.get('firstName')?.invalid && participant.get('firstName')?.touched">
+                  <div *ngIf="participant.get('firstName')?.invalid && participant.get('firstName')?.touched"
+                       class="invalid-feedback">
+                    Le prénom est requis
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label>Nom *</label>
+                  <input
+                    type="text"
+                    formControlName="lastName"
+                    class="form-control"
+                    [class.is-invalid]="participant.get('lastName')?.invalid && participant.get('lastName')?.touched">
+                  <div *ngIf="participant.get('lastName')?.invalid && participant.get('lastName')?.touched"
+                       class="invalid-feedback">
+                    Le nom est requis
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Type de pièce d'identité</label>
+                  <select formControlName="idType" class="form-control">
+                    <option value="PASSPORT">Passeport</option>
+                    <option value="ID_CARD">Carte d'identité</option>
+                    <option value="DRIVER_LICENSE">Permis de conduire</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label>Numéro de pièce</label>
+                  <input
+                    type="text"
+                    formControlName="idNumber"
+                    class="form-control"
+                    placeholder="Optionnel">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn-add-participant" (click)="addParticipant()"
+                [disabled]="participantsList.length >= (reservationForm.get('participants')?.value || 1)">
+          <i class="fas fa-plus"></i> Ajouter un participant
+        </button>
+      </div>
+
+      <!-- Résumé et paiement -->
+      <div class="form-section payment-summary">
+        <h3>Résumé de la réservation</h3>
+
+        <div class="summary-details">
+          <div class="summary-row">
+            <span>Circuit :</span>
+            <span>{{ circuit.nom }}</span>
+          </div>
+          <div class="summary-row">
+            <span>Durée :</span>
+            <span>{{ circuit.duree }} jours</span>
+          </div>
+          <div class="summary-row">
+            <span>Participants :</span>
+            <span>{{ reservationForm.get('participants')?.value || 1 }} personne(s)</span>
+          </div>
+          <div class="summary-row">
+            <span>Prix par personne :</span>
+            <span>{{ circuit.prix | currency:'EUR':'symbol' }}</span>
+          </div>
+
+          <div class="summary-row total">
+            <span>Total :</span>
+            <span>{{ totalPrice | currency:'EUR':'symbol' }}</span>
+          </div>
+
+          <div *ngIf="discountAmount > 0" class="summary-row discount">
+            <span>Réduction :</span>
+            <span>-{{ discountAmount | currency:'EUR':'symbol' }}</span>
+          </div>
+
+          <div class="summary-row final">
+            <span>Montant final :</span>
+            <span class="final-price">{{ finalPrice | currency:'EUR':'symbol' }}</span>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-back" routerLink="/circuits">
+            <i class="fas fa-arrow-left"></i> Retour aux circuits
+          </button>
+
+          <button type="submit" class="btn-submit" [disabled]="reservationForm.invalid || loading">
+            {{ loading ? 'Création en cours...' : 'Continuer vers le paiement' }}
+            <i class="fas fa-arrow-right"></i>
+          </button>
+        </div>
+
+        <p class="payment-info">
+          <i class="fas fa-lock"></i>
+          Paiement sécurisé par Stripe. Vous serez redirigé vers une page de paiement sécurisée.
+        </p>
+      </div>
+    </form>
+  </div>
+</div>

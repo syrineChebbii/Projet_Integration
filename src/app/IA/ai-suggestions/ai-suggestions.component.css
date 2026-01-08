@@ -1,0 +1,20 @@
+.suggestion {
+  background: #f8f9fa;
+  padding: 15px;
+  margin: 10px 0;
+  border-radius: 8px;
+  border-left: 4px solid #667eea;
+}
+
+.suggestion h4 {
+  margin-top: 0;
+  color: #2d3748;
+}
+
+.total {
+  background: #e8f4f8;
+  padding: 10px;
+  border-radius: 5px;
+  margin-top: 10px;
+  font-weight: bold;
+}

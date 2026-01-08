@@ -1,0 +1,451 @@
+<!-- reservation.component.html -->
+<div class="reservation-glass">
+  <!-- Header avec effet Glassmorphism -->
+  <header class="glass-header">
+    <div class="header-background">
+      <div class="background-image"></div>
+      <div class="background-overlay"></div>
+      <div class="floating-elements">
+        <div class="floating-element element-1">✈️</div>
+        <div class="floating-element element-2">🌍</div>
+        <div class="floating-element element-3">📅</div>
+        <div class="floating-element element-4">⭐</div>
+      </div>
+    </div>
+
+    <div class="header-content">
+      <!-- Navigation transparente -->
+      <nav class="glass-nav">
+
+        <div class="nav-actions">
+          <a routerLink="/circuits" class="nav-link">
+            <span class="nav-icon">🗺️</span>
+            Circuits
+          </a>
+          <a routerLink="/login" class="glass-btn primary">
+            <span class="btn-icon">🔐</span>
+            Se connecter
+          </a>
+        </div>
+      </nav>
+
+      <!-- Hero Section -->
+      <div class="hero-section">
+        <div class="hero-content">
+          <div class="search-context">
+            <div class="tag-group">
+              <span class="tag tag-primary">📅 Réservation</span>
+              <span class="tag tag-secondary">⭐ Confirmation immédiate</span>
+              <span class="tag tag-accent">🔒 Paiement sécurisé</span>
+            </div>
+            <span class="context-label">VOTRE AVENTURE COMMENCE ICI</span>
+            <h1 class="hero-title">
+              Réservez votre
+              <span class="title-gradient">circuit</span>
+              <span class="title-accent">.</span>
+            </h1>
+            <p class="hero-subtitle">
+              <span class="highlight">{{ circuitDetails?.nom || 'Circuit' }}</span> •
+              <span class="highlight">{{ circuitDetails?.duree || 0 }} jours</span> •
+              <span class="highlight">{{ circuitDetails?.prix || 0 }}€/personne</span>
+            </p>
+          </div>
+
+          <!-- Circuit Summary -->
+          <div *ngIf="circuitDetails" class="circuit-summary-glass">
+            <div class="summary-content">
+              <h3>📋 Récapitulatif</h3>
+              <div class="summary-details">
+                <div class="summary-item">
+                  <span class="item-label">Circuit</span>
+                  <span class="item-value">{{ circuitDetails.nom }}</span>
+                </div>
+                <div class="summary-item">
+                  <span class="item-label">Référence</span>
+                  <span class="item-value">#{{ circuitDetails.id }}</span>
+                </div>
+                <div class="summary-item">
+                  <span class="item-label">Prix unitaire</span>
+                  <span class="item-value price">{{ circuitDetails.prix }}€</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Loading/Error States -->
+    <div *ngIf="!circuitDetails && !errorMessage" class="loading-error-state">
+      <div class="loading-glass">
+        <div class="loading-content">
+          <div class="loading-spinner"></div>
+          <h3>Chargement des détails...</h3>
+          <p>Veuillez patienter</p>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="errorMessage" class="error-glass">
+      <div class="error-content">
+        <div class="error-icon">⚠️</div>
+        <h3>{{ errorMessage }}</h3>
+        <p>Impossible de charger les détails du circuit</p>
+        <button (click)="router.navigate(['/circuits'])" class="btn-back-glass">
+          <span class="btn-icon">←</span>
+          Retour aux circuits
+        </button>
+      </div>
+    </div>
+
+    <!-- Formulaire de réservation -->
+    <form *ngIf="circuitDetails"
+          [formGroup]="reservationForm"
+          (ngSubmit)="submitReservation()"
+          class="reservation-form-glass">
+      <div class="form-container">
+        <!-- Grille de formulaire -->
+        <div class="form-grid">
+          <!-- Colonne gauche - Informations principales -->
+          <div class="form-column">
+            <!-- Section 1 : Dates et voyageurs -->
+            <div class="card-glass form-section">
+              <div class="section-header">
+                <h4><span class="section-icon">📅</span> Dates & Voyageurs</h4>
+                <p class="section-subtitle">Sélectionnez vos dates et le nombre de participants</p>
+              </div>
+
+              <div class="section-body">
+                <!-- Date de départ -->
+                <div class="form-group-glass">
+                  <label class="form-label-glass">
+                    <span class="label-text">Date de départ</span>
+                    <span class="required">*</span>
+                  </label>
+                  <div class="input-with-icon">
+                    <span class="input-icon">📅</span>
+                    <input type="date"
+                           formControlName="startDate"
+                           [min]="minDate"
+                           [max]="maxDate"
+                           class="glass-input">
+                  </div>
+                  <div class="form-hint">
+                    <span class="hint-icon">ℹ️</span>
+                    Disponible du {{ minDate }} au {{ maxDate }}
+                  </div>
+                  <div *ngIf="reservationForm.get('startDate')?.invalid && reservationForm.get('startDate')?.touched"
+                       class="error-text-glass">
+                    La date de départ est requise
+                  </div>
+                </div>
+
+                <!-- Nombre de voyageurs -->
+                <div class="form-group-glass">
+                  <label class="form-label-glass">
+                    <span class="label-text">Nombre de voyageurs</span>
+                    <span class="required">*</span>
+                  </label>
+                  <div class="travelers-selector-glass">
+                    <button type="button"
+                            (click)="updateTravelers(-1)"
+                            [disabled]="reservationForm.get('travelers')?.value <= 1"
+                            class="selector-btn">
+                      −
+                    </button>
+                    <div class="travelers-display">
+                      <span class="travelers-count">{{ reservationForm.get('travelers')?.value }}</span>
+                      <span class="travelers-label">personne(s)</span>
+                    </div>
+                    <button type="button"
+                            (click)="updateTravelers(1)"
+                            [disabled]="reservationForm.get('travelers')?.value >= 20"
+                            class="selector-btn">
+                      +
+                    </button>
+                  </div>
+                  <div class="form-hint">
+                    <span class="hint-icon">👥</span>
+                    Maximum 20 personnes par réservation
+                  </div>
+                  <div *ngIf="reservationForm.get('travelers')?.invalid && reservationForm.get('travelers')?.touched"
+                       class="error-text-glass">
+                    Le nombre doit être entre 1 et 20
+                  </div>
+                </div>
+
+                <!-- Prix par personne (lecture seule) -->
+                <div class="form-group-glass">
+                  <label class="form-label-glass">Prix par personne</label>
+                  <div class="input-with-icon readonly">
+                    <span class="input-icon">💰</span>
+                    <input type="text"
+                           [value]="circuitDetails.prix + ' €'"
+                           readonly
+                           class="glass-input">
+                  </div>
+                  <div class="form-hint">
+                    <span class="hint-icon">ℹ️</span>
+                    Prix fixe pour ce circuit
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 2 : Notes spéciales -->
+            <div class="card-glass form-section">
+              <div class="section-header">
+                <h4><span class="section-icon">💡</span> Notes spéciales</h4>
+                <p class="section-subtitle">Optionnel mais recommandé</p>
+              </div>
+
+              <div class="section-body">
+                <div class="form-group-glass">
+                  <textarea formControlName="notes"
+                            placeholder="Ex: Allergies alimentaires, préférences particulières, célébration spéciale..."
+                            class="glass-textarea"
+                            rows="4"></textarea>
+                  <div class="form-hint">
+                    <span class="hint-icon">💡</span>
+                    Ces informations nous aideront à personnaliser votre expérience
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 3 : Sécurité et garanties -->
+            <div class="card-glass security-section">
+              <div class="section-header">
+                <h4><span class="section-icon">🔒</span> Sécurité & Garanties</h4>
+              </div>
+
+              <div class="security-features">
+                <div class="security-feature">
+                  <div class="feature-icon">🔒</div>
+                  <div class="feature-content">
+                    <h5>Paiement 100% sécurisé</h5>
+                    <p>Données cryptées SSL - Aucune information bancaire stockée</p>
+                  </div>
+                </div>
+
+                <div class="security-feature">
+                  <div class="feature-icon">🔄</div>
+                  <div class="feature-content">
+                    <h5>Annulation gratuite</h5>
+                    <p>Annulation gratuite jusqu'à 48 heures avant le départ</p>
+                  </div>
+                </div>
+
+                <div class="security-feature">
+                  <div class="feature-icon">📧</div>
+                  <div class="feature-content">
+                    <h5>Confirmation immédiate</h5>
+                    <p>Email de confirmation instantané après paiement</p>
+                  </div>
+                </div>
+
+                <div class="security-feature">
+                  <div class="feature-icon">🎯</div>
+                  <div class="feature-content">
+                    <h5>Meilleur prix garanti</h5>
+                    <p>Vous trouvez moins cher ailleurs ? Nous remboursons la différence</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Colonne droite - Récapitulatif -->
+          <div class="summary-column">
+            <!-- Carte de réservation -->
+            <div class="card-glass booking-summary-card">
+              <div class="card-header">
+                <h4><span class="section-icon">📋</span> Récapitulatif</h4>
+                <div class="price-tag">{{ circuitDetails.prix }}€/pers.</div>
+              </div>
+
+              <div class="card-body">
+                <!-- Détails du circuit -->
+                <div class="circuit-details-glass">
+                  <div class="circuit-name">{{ circuitDetails.nom }}</div>
+                  <div class="circuit-stats">
+                    <div class="stat">
+                      <span class="stat-icon">📅</span>
+                      <span class="stat-text">{{ circuitDetails.duree }} jours</span>
+                    </div>
+                    <div class="stat">
+                      <span class="stat-icon">📍</span>
+                      <span class="stat-text">{{ circuitDetails.itineraires?.length || 0 }} étapes</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Détails du prix -->
+                <div class="price-details">
+                  <div class="price-row">
+                    <span class="price-label">{{ reservationForm.get('travelers')?.value }} × {{ circuitDetails.prix }}€</span>
+                    <span class="price-value">{{ circuitDetails.prix * reservationForm.get('travelers')?.value }}€</span>
+                  </div>
+
+                  <!-- Frais de service (optionnel) -->
+                  <div class="price-row">
+                    <span class="price-label">Frais de service</span>
+                    <span class="price-value">0€</span>
+                  </div>
+
+                  <!-- Total -->
+                  <div class="price-total">
+                    <span class="total-label">Total à payer</span>
+                    <span class="total-amount">{{ calculateTotal() }}€</span>
+                  </div>
+                </div>
+
+                <!-- Messages d'état -->
+                <div *ngIf="errorMessage" class="alert-glass error">
+                  <div class="alert-icon">⚠️</div>
+                  <div class="alert-content">
+                    <strong>Erreur</strong>
+                    <p>{{ errorMessage }}</p>
+                  </div>
+                </div>
+
+                <div *ngIf="isSuccess" class="alert-glass success">
+                  <div class="alert-icon">✅</div>
+                  <div class="alert-content">
+                    <strong>Réservation confirmée !</strong>
+                    <p>Votre circuit a été réservé avec succès. Vous recevrez un email de confirmation.</p>
+                  </div>
+                </div>
+
+                <!-- Bouton de confirmation -->
+                <button type="submit"
+                        class="confirm-button-glass glow-effect"
+                        [disabled]="isSubmitting || reservationForm.invalid">
+                  <div class="button-content">
+                    <span class="button-icon">{{ isSubmitting ? '⏳' : '✓' }}</span>
+                    <div class="button-text">
+                      <span class="main-text">
+                        {{ isSubmitting ? 'Traitement en cours...' : 'Confirmer la réservation' }}
+                      </span>
+                      <span class="sub-text">Paiement sécurisé</span>
+                    </div>
+                    <span class="button-price">{{ calculateTotal() }}€</span>
+                  </div>
+                </button>
+
+                <!-- Informations de paiement -->
+                <div class="payment-info">
+                  <div class="payment-methods">
+                    <span class="method-icon">💳</span>
+                    <span class="method-icon">💳</span>
+                    <span class="method-icon">🏦</span>
+                    <span class="method-icon">💰</span>
+                  </div>
+                  <p class="payment-text">CB, Visa, Mastercard, PayPal, Virement</p>
+                </div>
+
+                <!-- Conditions -->
+                <div class="conditions">
+                  <p class="conditions-text">
+                    En cliquant sur "Confirmer la réservation", vous acceptez nos
+                    <a href="#" class="conditions-link">Conditions générales</a> et notre
+                    <a href="#" class="conditions-link">Politique de confidentialité</a>.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Informations complémentaires -->
+            <div class="card-glass additional-info">
+              <div class="card-header">
+                <h4><span class="section-icon">ℹ️</span> À savoir</h4>
+              </div>
+
+              <div class="card-body">
+                <div class="info-list">
+                  <div class="info-item">
+                    <span class="info-icon">📞</span>
+                    <div class="info-content">
+                      <h5>Assistance 24/7</h5>
+                      <p>Notre équipe est disponible à tout moment pour vous accompagner</p>
+                    </div>
+                  </div>
+
+                  <div class="info-item">
+                    <span class="info-icon">🏥</span>
+                    <div class="info-content">
+                      <h5>Assurance voyage incluse</h5>
+                      <p>Assurance annulation et assistance médicale incluses</p>
+                    </div>
+                  </div>
+
+                  <div class="info-item">
+                    <span class="info-icon">📱</span>
+                    <div class="info-content">
+                      <h5>Application mobile</h5>
+                      <p>Accédez à votre itinéraire depuis notre application</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Boutons d'action secondaires -->
+        <div class="secondary-actions">
+          <button type="button"
+                  class="btn-secondary-glass"
+                  (click)="goBack()">
+            <span class="btn-icon">←</span>
+            Retour au circuit
+          </button>
+
+          <button type="button"
+                  class="btn-secondary-glass"
+                  (click)="saveDraft()">
+            <span class="btn-icon">💾</span>
+            Enregistrer comme brouillon
+          </button>
+
+          <button type="button"
+                  class="btn-secondary-glass"
+                  (click)="printReservation()">
+            <span class="btn-icon">🖨️</span>
+            Imprimer le devis
+          </button>
+        </div>
+      </div>
+    </form>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer-glass">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h5>Besoin d'aide ?</h5>
+        <p>Contactez notre équipe au <strong>01 23 45 67 89</strong></p>
+        <p>Ou par email : <strong>support.com</strong></p>
+      </div>
+
+      <div class="footer-section">
+        <h5>Horaires d'ouverture</h5>
+        <p>Lundi - Vendredi : 9h - 19h</p>
+        <p>Samedi : 10h - 18h</p>
+        <p>Dimanche : 10h - 16h</p>
+      </div>
+
+      <div class="footer-section">
+        <h5>Sécurité garantie</h5>
+        <div class="security-badges">
+          <span class="badge">SSL</span>
+          <span class="badge">PCI DSS</span>
+          <span class="badge">GDPR</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>

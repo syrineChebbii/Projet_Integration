@@ -1,0 +1,209 @@
+<!-- circuit-list.component.html -->
+<div class="circuits-container">
+  <!-- En-tête avec statistiques -->
+  <div class="header-section">
+    <div class="welcome-card">
+      <h1>🎯 Gestion des Circuits</h1>
+      <p class="subtitle">Explorez et gérez tous vos circuits de voyage</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+        <div class="stat-icon">🏔️</div>
+        <div class="stat-content">
+          <h3>{{ circuits.length }}</h3>
+          <p>Circuits Totaux</p>
+        </div>
+      </div>
+
+      <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+        <div class="stat-icon">⏱️</div>
+        <div class="stat-content">
+          <h3>{{ getTotalDuration() }}</h3>
+          <p>Jours au Total</p>
+        </div>
+      </div>
+
+      <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+        <div class="stat-icon">💰</div>
+        <div class="stat-content">
+          <h3>{{ getAveragePrice() | currency:'EUR':'symbol':'1.0-0' }}</h3>
+          <p>Prix Moyen</p>
+        </div>
+      </div>
+
+      <div class="stat-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+        <div class="stat-icon">📈</div>
+        <div class="stat-content">
+          <h3>{{ getPopularCount() }}</h3>
+          <p>Populaires</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barre d'actions -->
+  <div class="action-bar">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input
+        type="text"
+        placeholder="Rechercher un circuit..."
+        (input)="onSearch($event)"
+        class="search-input">
+    </div>
+
+    <div class="action-buttons">
+      <button class="btn-filter" (click)="toggleFilters()">
+        <span class="btn-icon">🎛️</span>
+        Filtres
+      </button>
+
+      <button class="btn-export">
+        <span class="btn-icon">📤</span>
+        Exporter
+      </button>
+
+      <button
+        class="btn-primary"
+        routerLink="/admin/circuits/new">
+        <span class="btn-icon">+</span>
+        Nouveau Circuit
+      </button>
+    </div>
+  </div>
+
+  <!-- Filtres (optionnel) -->
+  <div class="filters-section" *ngIf="showFilters">
+    <div class="filters-grid">
+      <div class="filter-group">
+        <label>Durée</label>
+        <select [(ngModel)]="durationFilter" class="filter-select">
+          <option value="">Toutes les durées</option>
+          <option value="short">Court (1-3 jours)</option>
+          <option value="medium">Moyen (4-7 jours)</option>
+          <option value="long">Long (+7 jours)</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Prix</label>
+        <select [(ngModel)]="priceFilter" class="filter-select">
+          <option value="">Tous les prix</option>
+          <option value="low">Économique (≤ 500€)</option>
+          <option value="medium">Standard (501-1000€)</option>
+          <option value="high">Premium (+1000€)</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Trier par</label>
+        <select [(ngModel)]="sortBy" class="filter-select">
+          <option value="name">Nom (A-Z)</option>
+          <option value="duration">Durée</option>
+          <option value="price">Prix</option>
+          <option value="popular">Popularité</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grille des circuits -->
+  <div class="circuits-grid">
+    <div *ngFor="let circuit of filteredCircuits" class="circuit-card">
+      <div class="card-header">
+        <div class="circuit-badge" [ngClass]="getCircuitBadgeClass(circuit)">
+          {{ getCircuitBadgeText(circuit) }}
+        </div>
+        <div class="card-actions">
+          <button class="action-btn edit" (click)="editCircuit(circuit)" title="Modifier">
+            ✏️
+          </button>
+          <button
+            class="action-btn delete"
+            (click)="circuit.id ? deleteCircuit(circuit.id) : null"
+            title="Supprimer"
+            [disabled]="!circuit.id">
+            🗑️
+          </button>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <h3 class="circuit-title">{{ circuit.nom }}</h3>
+        <p class="circuit-description">{{ circuit.description | truncate:100 }}</p>
+
+        <div class="circuit-meta">
+          <div class="meta-item">
+            <span class="meta-icon">⏱️</span>
+            <span class="meta-text">{{ circuit.duree }} jours</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-icon">💰</span>
+            <span class="meta-text">{{ circuit.prix | currency:'EUR':'symbol':'1.0-0' }}</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-icon">📍</span>
+            <span class="meta-text">{{ circuit.itineraires?.length || 0 }} étapes</span>
+          </div>
+        </div>
+
+        <!-- Aperçu des itinéraires -->
+        <div class="itinerary-preview" *ngIf="circuit.itineraires && circuit.itineraires.length > 0">
+          <div class="preview-title">Itinéraire :</div>
+          <div class="preview-steps">
+            <span *ngFor="let itin of circuit.itineraires.slice(0, 3)" class="step">
+              {{ itin.ville }}
+            </span>
+            <span *ngIf="circuit.itineraires.length > 3" class="more-steps">
+              +{{ circuit.itineraires.length - 3 }} autres
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <button
+          class="btn-view"
+          [routerLink]="circuit.id ? ['/admin/circuits', circuit.id] : null"
+          [disabled]="!circuit.id">
+          👁️Modifier
+        </button>
+        <button class="btn-duplicate" (click)="duplicateCircuit(circuit)">
+          📋 Dupliquer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- État vide -->
+  <div *ngIf="filteredCircuits.length === 0" class="empty-state">
+    <div class="empty-icon">🌍</div>
+    <h3>Aucun circuit trouvé</h3>
+    <p>Commencez par créer votre premier circuit de voyage</p>
+    <button class="btn-primary" routerLink="/admin/circuits/new">
+      <span class="btn-icon">+</span>
+      Créer un circuit
+    </button>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination" *ngIf="filteredCircuits.length > 0">
+    <button class="pagination-btn" [disabled]="currentPage === 1" (click)="previousPage()">
+      ← Précédent
+    </button>
+
+    <div class="page-numbers">
+      <span *ngFor="let page of getPageNumbers()"
+            [class.active]="page === currentPage"
+            (click)="goToPage(page)"
+            class="page-number">
+        {{ page }}
+      </span>
+    </div>
+
+    <button class="pagination-btn" [disabled]="currentPage === totalPages" (click)="nextPage()">
+      Suivant →
+    </button>
+  </div>
+</div>

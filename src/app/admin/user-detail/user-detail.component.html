@@ -159,52 +159,6 @@
           </div>
           <div class="actions-content">
 
-            <!-- Section Favoris améliorée -->
-            <div class="favorite-section">
-              <div class="favorite-header">
-                <div class="favorite-title">
-                  <i class="fas fa-heart"></i>
-                  <h4>Gestion des favoris</h4>
-                </div>
-                <div class="favorite-count" *ngIf="favoriteStats">
-                  <i class="fas fa-users"></i>
-                  <span>{{ favoriteStats.totalFavorites }} au total</span>
-                </div>
-              </div>
-
-              <button class="favorite-btn-enhanced"
-                      [class.favorited]="isFavorited()"
-                      (click)="toggleFavorite()">
-                <div class="btn-content">
-                  <div class="btn-icon">
-                    <i class="fas" [class.fa-star]="isFavorited()" [class.fa-star-o]="!isFavorited()"></i>
-                    <div class="star-effect" *ngIf="isFavorited()"></div>
-                  </div>
-                  <div class="btn-text">
-                    <span class="btn-main-text">
-                      {{ isFavorited() ? '★ Favori' : '☆ Ajouter aux favoris' }}
-                    </span>
-                    <span class="btn-sub-text">
-                      {{ isFavorited() ? 'Cliquez pour retirer' : 'Sauvegarder pour un accès rapide' }}
-                    </span>
-                  </div>
-                  <div class="btn-badge" *ngIf="isFavorited()">
-                    <span class="badge-star">★</span>
-                  </div>
-                </div>
-
-                <div class="favorite-details" *ngIf="isFavorited() && getFavoriteDate()">
-                  <div class="detail-item">
-                    <i class="fas fa-calendar-alt"></i>
-                    <span>Ajouté le {{ getFavoriteDate() | date:'dd/MM/yyyy' }}</span>
-                  </div>
-                  <div class="detail-item">
-                    <i class="fas fa-clock"></i>
-                    <span>À {{ getFavoriteDate() | date:'HH:mm' }}</span>
-                  </div>
-                </div>
-              </button>
-            </div>
 
             <!-- Section Email améliorée -->
             <div class="email-section">

@@ -1,0 +1,182 @@
+<div class="hotel-admin-container">
+  <!-- En-tête avec titre et bouton d'ajout -->
+  <div class="admin-header">
+    <div class="header-left">
+      <h1>
+        <i class="fas fa-hotel"></i>
+        Gestion des Hôtels
+      </h1>
+      <p class="subtitle">Gérez votre catalogue d'hôtels partenaires</p>
+    </div>
+    <button class="add-btn" (click)="addHotel()">
+      <i class="fas fa-plus-circle"></i>
+      Ajouter un hôtel
+    </button>
+  </div>
+
+  <!-- Carte de résumé -->
+  <div class="summary-cards">
+    <div class="summary-card">
+      <div class="card-icon" style="background-color: #e3f2fd;">
+        <i class="fas fa-hotel" style="color: #1976d2;"></i>
+      </div>
+      <div class="card-content">
+        <h3>{{hotels.length}}</h3>
+        <p>Hôtels au total</p>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="card-icon" style="background-color: #f3e5f5;">
+        <i class="fas fa-globe-americas" style="color: #7b1fa2;"></i>
+      </div>
+      <div class="card-content">
+        <h3>{{getUniqueCountries()}}</h3>
+        <p>Pays couverts</p>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="card-icon" style="background-color: #e8f5e9;">
+        <i class="fas fa-city" style="color: #388e3c;"></i>
+      </div>
+      <div class="card-content">
+        <h3>{{getUniqueCities()}}</h3>
+        <p>Villes desservies</p>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="card-icon" style="background-color: #fff3e0;">
+        <i class="fas fa-euro-sign" style="color: #f57c00;"></i>
+      </div>
+      <div class="card-content">
+        <h3>{{getAveragePrice() | number:'1.0-0'}}€</h3>
+        <p>Prix moyen/nuit</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tableau des hôtels -->
+  <div class="hotels-table-container">
+    <div class="table-header">
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input
+          type="text"
+          placeholder="Rechercher un hôtel, une ville ou un pays..."
+          (input)="filterHotels($event)"
+        >
+      </div>
+      <div class="table-actions">
+        <select (change)="sortHotels($event)">
+          <option value="name">Trier par nom</option>
+          <option value="price">Trier par prix</option>
+          <option value="city">Trier par ville</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="hotels-grid">
+      <!-- État vide -->
+      <div *ngIf="filteredHotels.length === 0" class="empty-state">
+        <div class="empty-icon">
+          <i class="fas fa-hotel"></i>
+        </div>
+        <h3>Aucun hôtel trouvé</h3>
+        <p>{{searchTerm ? 'Aucun résultat pour "' + searchTerm + '"' : 'Commencez par ajouter votre premier hôtel'}}</p>
+        <button class="add-btn" (click)="addHotel()">
+          <i class="fas fa-plus-circle"></i>
+          Ajouter un hôtel
+        </button>
+      </div>
+
+      <!-- Cartes des hôtels -->
+      <div *ngFor="let hotel of paginatedHotels" class="hotel-card">
+        <div class="hotel-header">
+          <div class="hotel-rating">
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star-half-alt"></i>
+          </div>
+          <div class="hotel-price">
+            <span class="price">{{hotel.pricePerNight | number:'1.2-2'}}€</span>
+            <small>/nuit</small>
+          </div>
+        </div>
+
+        <div class="hotel-body">
+          <div class="hotel-image">
+            <!-- Ligne où vous appelez getHotelImage dans votre HTML -->
+            <img [src]="getHotelImage(hotel.city, hotel.country)" alt="Hôtel">            <div class="hotel-badge" [ngClass]="getPriceCategory(hotel.pricePerNight)">
+              {{getPriceCategory(hotel.pricePerNight)}}
+            </div>
+          </div>
+
+          <div class="hotel-info">
+            <h3 class="hotel-name">{{hotel.name}}</h3>
+
+            <div class="hotel-location">
+              <div class="location-item">
+                <i class="fas fa-map-marker-alt"></i>
+                <div>
+                  <strong>{{hotel.city}}</strong>
+                  <small>{{hotel.country}}</small>
+                </div>
+              </div>
+
+              <div class="hotel-features">
+                <span class="feature">
+                  <i class="fas fa-wifi"></i>
+                  WiFi
+                </span>
+                <span class="feature">
+                  <i class="fas fa-swimming-pool"></i>
+                  Piscine
+                </span>
+                <span class="feature">
+                  <i class="fas fa-utensils"></i>
+                  Restaurant
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hotel-footer">
+          <div class="hotel-actions">
+            <button class="action-btn edit-btn" (click)="editHotel(hotel.id!)">
+              <i class="fas fa-edit"></i>
+              Modifier
+            </button>
+
+            <button class="action-btn delete-btn" (click)="deleteHotel(hotel.id!)">
+              <i class="fas fa-trash-alt"></i>
+              Supprimer
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pagination -->
+  <div *ngIf="filteredHotels.length > 0" class="pagination">
+    <button class="pagination-btn" [disabled]="currentPage === 1" (click)="prevPage()">
+      <i class="fas fa-chevron-left"></i>
+      Précédent
+    </button>
+
+    <div class="page-numbers">
+      <span class="current-page">{{currentPage}}</span>
+      <span class="total-pages">/ {{totalPages}}</span>
+    </div>
+
+    <button class="pagination-btn" [disabled]="currentPage === totalPages" (click)="nextPage()">
+      Suivant
+      <i class="fas fa-chevron-right"></i>
+    </button>
+  </div>
+</div>

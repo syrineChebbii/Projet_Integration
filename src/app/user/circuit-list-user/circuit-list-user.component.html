@@ -1,0 +1,456 @@
+<div class="circuits-container">
+  <!-- Header avec effet Glassmorphism -->
+  <header class="glass-header">
+    <div class="header-background">
+      <div class="background-image"></div>
+      <div class="background-overlay"></div>
+      <div class="floating-elements">
+        <div class="floating-element element-1">🏔️</div>
+        <div class="floating-element element-2">🏖️</div>
+        <div class="floating-element element-3">🏛️</div>
+        <div class="floating-element element-4">⭐</div>
+      </div>
+    </div>
+
+    <div class="header-content">
+      <!-- Navigation -->
+      <nav class="glass-nav">
+        <div class="nav-brand" (click)="goHome()">
+          <div class="brand-logo">✈️</div>
+          <span class="brand-text">TravelX</span>
+        </div>
+        <div class="nav-actions">
+          <a routerLink="/ai-suggestions" class="nav-link">
+            <span class="nav-icon">🤖</span>
+            IA Voyage
+          </a>
+          <a routerLink="/favorites" class="nav-link">
+            <span class="nav-icon">❤️</span>
+            Favoris
+          </a>
+          <a routerLink="/login" class="glass-btn primary">
+            <span class="btn-icon">🔐</span>
+            Se connecter
+          </a>
+        </div>
+      </nav>
+
+      <!-- Hero Section -->
+      <div class="hero-section">
+        <div class="hero-content">
+          <div class="search-context">
+            <div class="tag-group">
+              <span class="tag tag-primary">🏔️ Aventure</span>
+              <span class="tag tag-secondary">🏖️ Détente</span>
+              <span class="tag tag-accent">🏛️ Culture</span>
+              <span class="tag tag-success">🍷 Gastronomie</span>
+            </div>
+            <span class="context-label">EXPLOREZ DES EXPÉRIENCES UNIQUES</span>
+            <h1 class="hero-title">
+              Découvrez des circuits
+              <span class="title-gradient">exceptionnels</span>
+              <span class="title-accent">.</span>
+            </h1>
+            <p class="hero-subtitle">
+              <span class="highlight">{{ circuits.length }} circuits</span> disponibles •
+              <span class="highlight">{{ getTotalDuration() }} jours d'aventure</span> •
+              <span class="highlight">{{ getDestinationsCount() }} destinations</span>
+            </p>
+          </div>
+
+          <!-- Search and Filters Glass -->
+          <div class="search-form-glass">
+            <div class="form-header">
+              <div class="form-title">
+                <span class="form-icon">🔍</span>
+                Recherche de Circuits
+              </div>
+              <div class="form-subtitle">Trouvez l'aventure parfaite selon vos préférences</div>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="search-bar-glass">
+              <span class="search-icon-glass">🔍</span>
+              <input
+                type="text"
+                placeholder="Rechercher un circuit, une destination..."
+                [(ngModel)]="searchTerm"
+                (input)="applyFilters()"
+                class="search-input-glass">
+            </div>
+
+            <!-- Filter Tags -->
+            <div class="filter-tags-glass">
+              <button
+                *ngFor="let tag of filterTags"
+                class="tag-glass"
+                [class.active]="activeTag === tag"
+                (click)="filterByTag(tag)">
+                {{ tag }}
+              </button>
+            </div>
+
+            <!-- Sort Options -->
+            <div class="sort-section">
+              <label class="form-label">
+                <span class="label-icon">📊</span>
+                Trier par
+              </label>
+              <select [(ngModel)]="sortBy" (change)="applyFilters()" class="glass-select">
+                <option value="popular">Plus populaires</option>
+                <option value="duration">Durée croissante</option>
+                <option value="duration-desc">Durée décroissante</option>
+                <option value="price">Prix croissant</option>
+                <option value="price-desc">Prix décroissant</option>
+                <option value="name">Nom A-Z</option>
+              </select>
+            </div>
+
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Stats Overview -->
+    <div class="stats-section">
+      <div class="stats-grid">
+        <div class="stat-card-glass">
+          <div class="stat-icon">📍</div>
+          <div class="stat-content">
+            <span class="stat-number">{{ circuits.length }}</span>
+            <span class="stat-label">Circuits uniques</span>
+          </div>
+        </div>
+        <div class="stat-card-glass">
+          <div class="stat-icon">📅</div>
+          <div class="stat-content">
+            <span class="stat-number">{{ getTotalDuration() }}</span>
+            <span class="stat-label">Jours d'aventure</span>
+          </div>
+        </div>
+        <div class="stat-card-glass">
+          <div class="stat-icon">🌍</div>
+          <div class="stat-content">
+            <span class="stat-number">{{ getDestinationsCount() }}</span>
+            <span class="stat-label">Destinations</span>
+          </div>
+        </div>
+        <div class="stat-card-glass">
+          <div class="stat-icon">⭐</div>
+          <div class="stat-content">
+            <span class="stat-number">4.8</span>
+            <span class="stat-label">Note moyenne</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Circuit Cards Grid -->
+    <div class="circuits-grid-section">
+      <div class="section-header">
+        <h2 class="section-title">
+          Nos <span class="title-gradient">Circuits</span>
+          <span class="title-accent">.</span>
+        </h2>
+        <p class="section-subtitle">Découvrez nos expériences de voyage soigneusement sélectionnées</p>
+      </div>
+
+      <div class="circuits-grid">
+        <div *ngFor="let circuit of filteredCircuits" class="circuit-card-glass">
+          <!-- Circuit Image -->
+          <div class="circuit-image-glass" [style.backgroundImage]="'url(' + getCircuitImage(circuit) + ')'">
+            <div class="circuit-badge" [ngClass]="getCircuitType(circuit)">
+              {{ getCircuitTypeText(circuit) }}
+            </div>
+            <div class="circuit-overlay"></div>
+            <div class="circuit-header">
+              <div class="duration-price">
+                <span class="duration">
+                  <span class="icon">📅</span>
+                  {{ circuit.duree }} jours
+                </span>
+                <span class="price">
+                  <span class="icon">💰</span>
+                  {{ circuit.prix }}€
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Circuit Content -->
+          <div class="circuit-content-glass">
+            <div class="circuit-title-section">
+              <h3 class="circuit-title">{{ circuit.nom }}</h3>
+              <div class="rating">
+                <div class="stars">
+                  <span class="star filled">★</span>
+                  <span class="star filled">★</span>
+                  <span class="star filled">★</span>
+                  <span class="star filled">★</span>
+                  <span class="star half">★</span>
+                </div>
+                <span class="rating-text">{{ getRandomRating() }}</span>
+              </div>
+            </div>
+
+            <div class="circuit-tags">
+              <span *ngFor="let tag of getCircuitTags(circuit)" class="circuit-tag">
+                {{ tag }}
+              </span>
+            </div>
+
+            <p class="circuit-description">
+              {{ truncateText(circuit.description, 120) }}
+            </p>
+
+            <div class="circuit-stats">
+              <div class="stat">
+                <span class="stat-icon">📍</span>
+                <div class="stat-info">
+                  <span class="stat-value">{{ circuit.itineraires?.length || 0 }}</span>
+                  <span class="stat-label">étapes</span>
+                </div>
+              </div>
+              <div class="stat">
+                <span class="stat-icon">👥</span>
+                <div class="stat-info">
+                  <span class="stat-value">{{ getGroupSizeNumber(circuit) }}</span>
+                  <span class="stat-label">personnes max</span>
+                </div>
+              </div>
+              <div class="stat">
+                <span class="stat-icon">⭐</span>
+                <div class="stat-info">
+                  <span class="stat-value">{{ getDifficultyLevel(circuit) }}</span>
+                  <span class="stat-label">difficulté</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Highlights -->
+            <div class="highlights" *ngIf="getHighlights(circuit).length > 0">
+              <div class="highlights-title">
+                <span class="highlight-icon">✨</span>
+                <span>Points forts</span>
+              </div>
+              <div class="highlights-list">
+                <span *ngFor="let highlight of getHighlights(circuit).slice(0, 2)" class="highlight-item">
+                  {{ highlight }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Itinerary Preview -->
+            <div class="itinerary-preview" *ngIf="circuit.itineraires && circuit.itineraires.length > 0">
+              <div class="itinerary-header">
+                <span class="itinerary-icon">🗺️</span>
+                <span class="itinerary-title">Itinéraire</span>
+              </div>
+              <div class="route-stops">
+                <span *ngFor="let itin of circuit.itineraires.slice(0, 3)" class="route-stop">
+                  <span class="stop-city">{{ itin.ville }}</span>
+                  <span class="stop-separator">→</span>
+                </span>
+                <span *ngIf="circuit.itineraires.length > 3" class="more-stops">
+                  +{{ circuit.itineraires.length - 3 }} étapes
+                </span>
+              </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="circuit-actions">
+              <button class="btn-details" [routerLink]="['/circuits', circuit.id]">
+                <span class="btn-icon">👁️</span>
+                <span>Voir les détails</span>
+              </button>
+              <div class="secondary-actions">
+                <button class="btn-favorite" (click)="toggleFavorite(circuit)" [class.favorited]="isFavorite(circuit)"
+                        title="{{ isFavorite(circuit) ? 'Retirer des favoris' : 'Ajouter aux favoris' }}">
+                  <span class="btn-icon">{{ isFavorite(circuit) ? '❤️' : '🤍' }}</span>
+                </button>
+                <button class="btn-book" (click)="bookCircuit(circuit)">
+                  <span class="btn-icon">📅</span>
+                  <span>Réserver</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div *ngIf="filteredCircuits.length === 0" class="empty-state-glass">
+        <div class="empty-content">
+          <div class="empty-icon">🌎</div>
+          <div class="empty-text">
+            <h3>Aucun circuit ne correspond à votre recherche</h3>
+            <p>Essayez de modifier vos filtres ou découvrez toutes nos destinations</p>
+          </div>
+          <button class="btn-reset-glass" (click)="resetFilters()">
+            <span class="btn-icon">🔄</span>
+            Réinitialiser les filtres
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Optimized Itineraries Section -->
+    <div *ngIf="suggestions.length > 0" class="optimized-section">
+      <div class="section-header">
+        <h2 class="section-title">
+          ✈️ <span class="title-gradient">Itinéraires Optimisés</span>
+          <span class="title-accent">.</span>
+        </h2>
+        <p class="section-subtitle">Suggestions personnalisées basées sur vos préférences</p>
+      </div>
+
+      <div class="optimized-grid">
+        <div *ngFor="let s of suggestions" class="optimized-card-glass">
+          <div class="optimized-header">
+            <div class="optimized-badge">
+              <span class="badge-icon">✨</span>
+              <span>Score : {{ s.score | number:'1.1-2' }}/5</span>
+            </div>
+            <div class="optimized-title">{{ s.circuit.nom }}</div>
+          </div>
+
+          <div class="optimized-content">
+            <div class="optimized-info">
+              <div class="info-item">
+                <span class="info-icon">✈️</span>
+                <div class="info-text">
+                  <span class="info-label">Vol</span>
+                  <span class="info-value">{{ s.flight.flightNumber }}</span>
+                </div>
+              </div>
+              <div class="info-item">
+                <span class="info-icon">🏨</span>
+                <div class="info-text">
+                  <span class="info-label">Hôtel</span>
+                  <span class="info-value">{{ s.hotel.name }}</span>
+                </div>
+              </div>
+              <div class="info-item">
+                <span class="info-icon">💰</span>
+                <div class="info-text">
+                  <span class="info-label">Prix total</span>
+                  <span class="info-value price-total">
+                    {{ s.flight.price + s.hotel.pricePerNight * s.circuit.duree + s.circuit.prix | currency:'EUR' }}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <button class="btn-optimized-view" (click)="viewItineraryDetails(s.circuit)">
+              <span class="btn-icon">👁️</span>
+              <span>Voir l'itinéraire</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Categories Inspiration -->
+    <div class="categories-section">
+      <div class="section-header">
+        <h2 class="section-title">
+          💡 <span class="title-gradient">Inspiration</span>
+          <span class="title-accent">.</span>
+        </h2>
+        <p class="section-subtitle">Explorez par catégorie pour trouver votre prochaine aventure</p>
+      </div>
+
+      <div class="categories-grid">
+        <div class="category-card-glass" (click)="filterByTag('Aventure')">
+          <div class="category-gradient adventure">
+            <div class="category-icon">🏔️</div>
+          </div>
+          <div class="category-content">
+            <h4>Aventure</h4>
+            <p>Circuits sportifs et nature</p>
+            <span class="category-count">{{ getCountByTag('Aventure') }} circuits</span>
+          </div>
+        </div>
+
+        <div class="category-card-glass" (click)="filterByTag('Détente')">
+          <div class="category-gradient relax">
+            <div class="category-icon">🏖️</div>
+          </div>
+          <div class="category-content">
+            <h4>Détente</h4>
+            <p>Évasion et bien-être</p>
+            <span class="category-count">{{ getCountByTag('Détente') }} circuits</span>
+          </div>
+        </div>
+
+        <div class="category-card-glass" (click)="filterByTag('Culture')">
+          <div class="category-gradient culture">
+            <div class="category-icon">🏛️</div>
+          </div>
+          <div class="category-content">
+            <h4>Culture</h4>
+            <p>Patrimoine et histoire</p>
+            <span class="category-count">{{ getCountByTag('Culture') }} circuits</span>
+          </div>
+        </div>
+
+        <div class="category-card-glass" (click)="filterByTag('Gastronomie')">
+          <div class="category-gradient food">
+            <div class="category-icon">🍷</div>
+          </div>
+          <div class="category-content">
+            <h4>Gastronomie</h4>
+            <p>Saveurs et découvertes</p>
+            <span class="category-count">{{ getCountByTag('Gastronomie') }} circuits</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading State for AI -->
+    <div *ngIf="loadingAI" class="loading-state">
+      <div class="loading-content">
+        <div class="loading-icon">⏳</div>
+        <div class="loading-text">
+          <h3>Chargement des itinéraires optimisés...</h3>
+          <p>Notre IA travaille pour vous trouver les meilleures options</p>
+        </div>
+        <div class="loading-dots">
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Newsletter Section -->
+  <footer class="newsletter-section">
+    <div class="newsletter-glass">
+      <div class="newsletter-content">
+        <div class="newsletter-header">
+          <div class="newsletter-icon">✉️</div>
+          <div class="newsletter-text">
+            <h3>Ne ratez pas nos nouveautés !</h3>
+            <p>Inscrivez-vous pour recevoir nos circuits en avant-première et des offres exclusives</p>
+          </div>
+        </div>
+
+        <div class="newsletter-form">
+          <div class="input-group">
+            <span class="input-icon">✉️</span>
+            <input type="email" placeholder="Votre adresse email" class="email-input-glass">
+          </div>
+          <button class="btn-subscribe-glass">
+            <span class="btn-icon">📩</span>
+            S'inscrire
+          </button>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>

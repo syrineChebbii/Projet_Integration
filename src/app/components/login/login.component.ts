@@ -586,9 +586,9 @@ export class LoginComponent {
       next: (response) => {
         // Redirection selon rôle
         if (response.role === 'ROLE_ADMIN') {
-          this.router.navigate(['/admin/users']);
+          this.router.navigate(['/dashboard']);
         } else {
-          this.router.navigate(['/profil']);
+          this.router.navigate(['/circuits']);
         }
       },
       error: (err) => {

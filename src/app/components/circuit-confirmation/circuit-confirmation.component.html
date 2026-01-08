@@ -1,0 +1,183 @@
+<!-- src/app/components/circuit-reservation/circuit-confirmation/circuit-confirmation.component.html -->
+<div class="confirmation-container">
+  <div class="confirmation-header">
+    <div *ngIf="success" class="success-icon">
+      <i class="fas fa-check-circle"></i>
+    </div>
+    <div *ngIf="!success" class="error-icon">
+      <i class="fas fa-times-circle"></i>
+    </div>
+    <h1>{{ success ? 'Réservation confirmée !' : 'Réservation en attente' }}</h1>
+    <p>{{ success ? 'Votre circuit a été réservé avec succès' : 'Votre réservation est en attente de paiement' }}</p>
+  </div>
+
+  <div *ngIf="loading" class="loading">
+    <div class="spinner"></div>
+    <p>Validation de votre paiement...</p>
+  </div>
+
+  <div *ngIf="error" class="error-alert">
+    {{ error }}
+  </div>
+
+  <div *ngIf="reservation && !loading" class="confirmation-content">
+    <!-- Bannière de confirmation -->
+    <div *ngIf="success" class="success-banner">
+      <div class="banner-content">
+        <i class="fas fa-envelope"></i>
+        <div>
+          <h3>Email de confirmation envoyé</h3>
+          <p>Un email contenant tous les détails de votre réservation a été envoyé à {{ reservation.contactEmail }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Détails réservation -->
+    <div class="reservation-details">
+      <div class="details-card">
+        <div class="details-header">
+          <h3>Détails de votre réservation</h3>
+          <span class="reservation-id">{{ reservation.reservationNumber }}</span>
+        </div>
+
+        <div class="details-grid">
+          <div class="detail-item">
+            <div class="detail-label">Circuit</div>
+            <div class="detail-value">{{ reservation.circuit.nom }}</div>
+          </div>
+
+          <div class="detail-item">
+            <div class="detail-label">Date de départ</div>
+            <div class="detail-value">{{ reservation.departureDate | date:'dd/MM/yyyy' }}</div>
+          </div>
+
+          <div class="detail-item">
+            <div class="detail-label">Durée</div>
+            <div class="detail-value">{{ reservation.duration }} jours</div>
+          </div>
+
+          <div class="detail-item">
+            <div class="detail-label">Participants</div>
+            <div class="detail-value">{{ reservation.participants }} personne(s)</div>
+          </div>
+
+          <div class="detail-item">
+            <div class="detail-label">Contact</div>
+            <div class="detail-value">{{ reservation.contactName }}</div>
+          </div>
+
+          <div class="detail-item">
+            <div class="detail-label">Téléphone</div>
+            <div class="detail-value">{{ reservation.contactPhone }}</div>
+          </div>
+
+          <div class="detail-item full-width">
+            <div class="detail-label">Lieu de prise en charge</div>
+            <div class="detail-value">{{ reservation.pickupPoint || 'À confirmer' }}</div>
+          </div>
+        </div>
+
+        <div class="status-section">
+          <div class="status-item">
+            <span class="status-label">Statut de la réservation :</span>
+            <span class="status-badge" [class]="reservation.status.toLowerCase()">
+              {{ reservation.status }}
+            </span>
+          </div>
+
+          <div class="status-item">
+            <span class="status-label">Date de création :</span>
+            <span class="status-value">{{ reservation.createdAt | date:'dd/MM/yyyy à HH:mm' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Récapitulatif prix -->
+      <div class="price-summary">
+        <h3>Récapitulatif du prix</h3>
+        <div class="price-breakdown">
+          <div class="price-item">
+            <span>{{ reservation.participants }} × {{ reservation.circuit.prix | currency:'EUR':'symbol' }}</span>
+            <span>{{ reservation.totalPrice | currency:'EUR':'symbol' }}</span>
+          </div>
+
+          <div *ngIf="reservation.discountAmount > 0" class="price-item discount">
+            <span>Réduction</span>
+            <span>-{{ reservation.discountAmount | currency:'EUR':'symbol' }}</span>
+          </div>
+
+          <div class="price-item total">
+            <strong>Total payé</strong>
+            <strong class="total-amount">{{ reservation.finalPrice | currency:'EUR':'symbol' }}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Participants -->
+    <div class="participants-section">
+      <h3>Participants ({{ reservation.participantsList.length }})</h3>
+      <div class="participants-list">
+        <div *ngFor="let participant of reservation.participantsList; let i = index" class="participant-card">
+          <div class="participant-number">#{{ i + 1 }}</div>
+          <div class="participant-info">
+            <h4>{{ participant.firstName }} {{ participant.lastName }}</h4>
+            <div class="participant-details">
+              <span *ngIf="participant.idType">
+                <i class="fas fa-id-card"></i>
+                {{ participant.idType }}: {{ participant.idNumber || 'À fournir' }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Informations importantes -->
+    <div class="important-info">
+      <h3><i class="fas fa-exclamation-circle"></i> Informations importantes</h3>
+      <ul>
+        <li>
+          <i class="fas fa-clock"></i>
+          <strong>Arrivée :</strong> Présentez-vous 15 minutes avant l'heure de départ
+        </li>
+        <li>
+          <i class="fas fa-id-card"></i>
+          <strong>Pièces d'identité :</strong> Chaque participant doit avoir une pièce d'identité valide
+        </li>
+        <li>
+          <i class="fas fa-phone"></i>
+          <strong>Contact :</strong> En cas de retard, contactez-nous au +33 1 23 45 67 89
+        </li>
+        <li>
+          <i class="fas fa-undo"></i>
+          <strong>Annulation :</strong> Annulation possible jusqu'à 7 jours avant le départ
+        </li>
+      </ul>
+    </div>
+
+    <!-- Actions -->
+    <div class="confirmation-actions">
+      <button type="button" class="btn-print" (click)="printConfirmation()">
+        <i class="fas fa-print"></i> Imprimer la confirmation
+      </button>
+
+      <button type="button" class="btn-invoice" (click)="downloadInvoice()">
+        <i class="fas fa-file-invoice"></i> Télécharger la facture
+      </button>
+
+      <button type="button" class="btn-dashboard" (click)="goToDashboard()">
+        <i class="fas fa-tachometer-alt"></i> Retour au tableau de bord
+      </button>
+    </div>
+
+    <div class="help-section">
+      <h4><i class="fas fa-question-circle"></i> Besoin d'aide ?</h4>
+      <p>
+        Pour toute question concernant votre réservation, contactez notre service client au
+        <strong>+33 1 23 45 67 89</strong> ou par email à
+        <a href="mailto:support@voyage.com">support.com</a>
+      </p>
+    </div>
+  </div>
+</div>

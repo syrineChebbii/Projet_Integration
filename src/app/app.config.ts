@@ -10,5 +10,6 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideClientHydration(withEventReplay()), // garde withEventReplay()
     provideHttpClient() // ajouté depuis frontLogin
+
   ]
 };

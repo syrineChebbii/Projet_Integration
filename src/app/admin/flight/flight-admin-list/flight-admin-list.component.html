@@ -1,0 +1,192 @@
+<div class="flight-admin-container">
+  <!-- En-tête -->
+  <div class="admin-header">
+    <div class="header-left">
+      <h2>
+        <i class="fas fa-plane-departure"></i>
+        Gestion des vols
+      </h2>
+    </div>
+
+    <div class="header-right">
+      <!-- Bouton d'export -->
+      <div class="export-container">
+        <button class="export-btn" (click)="toggleExportMenu()">
+          <i class="fas fa-download"></i>
+          Exporter
+        </button>
+
+        <div class="export-menu" *ngIf="showExportMenu">
+          <button class="export-option" (click)="exportToCSV()">
+            <i class="fas fa-file-csv"></i>
+            Export CSV
+          </button>
+          <button class="export-option" (click)="exportToExcel()">
+            <i class="fas fa-file-excel"></i>
+            Export Excel
+          </button>
+          <button class="export-option" (click)="exportToPDF()">
+            <i class="fas fa-file-pdf"></i>
+            Export PDF
+          </button>
+          <button class="export-option" (click)="exportToJSON()">
+            <i class="fas fa-file-code"></i>
+            Export JSON
+          </button>
+        </div>
+      </div>
+
+      <button class="add-flight-btn" (click)="addFlight()">
+        <i class="fas fa-plus-circle"></i>
+        Ajouter un vol
+      </button>
+    </div>
+  </div>
+
+  <!-- Tableau des vols -->
+  <div class="flights-table-container">
+    <table class="flights-table">
+      <thead>
+      <tr>
+        <th>Numéro de vol</th>
+        <th>Compagnie</th>
+        <th>Départ</th>
+        <th>Arrivée</th>
+        <th>Durée</th>
+        <th>Prix</th>
+        <th>Sièges</th>
+        <th>Type d'avion</th>
+        <th>Actions</th>
+      </tr>
+      </thead>
+      <tbody>
+      <!-- État vide -->
+      <tr *ngIf="flights.length === 0">
+        <td colspan="9" class="empty-state">
+          <i class="fas fa-plane"></i>
+          <h3>Aucun vol disponible</h3>
+          <p>Commencez par ajouter votre premier vol</p>
+          <button class="add-flight-btn" (click)="addFlight()">
+            <i class="fas fa-plus-circle"></i>
+            Ajouter un vol
+          </button>
+        </td>
+      </tr>
+
+      <!-- Liste des vols -->
+      <tr *ngFor="let flight of flights">
+        <!-- Numéro de vol -->
+        <td class="flight-number-cell">
+          <div class="flight-number">{{flight.flightNumber}}</div>
+          <small style="color: #7f8c8d; font-size: 0.85rem;">
+            {{flight.airlineCode || 'AF'}}
+          </small>
+        </td>
+
+        <!-- Compagnie -->
+        <td>
+          <div class="airline-info">
+            <strong>{{flight.airlineName || 'Airline'}}</strong>
+          </div>
+        </td>
+
+        <!-- Départ -->
+        <td>
+          <div class="time-cell">
+            <div class="time">{{formatTime(flight.departureTime)}}</div>
+            <div class="date">{{formatDate(flight.departureTime)}}</div>
+            <div class="airport">
+              <small>
+                <i class="fas fa-map-marker-alt" style="color: #3498db;"></i>
+                {{flight.departureAirportCode || 'CDG'}} - {{flight.departureCity || 'Paris'}}
+              </small>
+            </div>
+          </div>
+        </td>
+
+        <!-- Arrivée -->
+        <td>
+          <div class="time-cell">
+            <div class="time">{{formatTime(flight.arrivalTime)}}</div>
+            <div class="date">{{formatDate(flight.arrivalTime)}}</div>
+            <div class="airport">
+              <small>
+                <i class="fas fa-map-marker-alt" style="color: #e74c3c;"></i>
+                {{flight.arrivalAirportCode || 'JFK'}} - {{flight.arrivalCity || 'New York'}}
+              </small>
+            </div>
+          </div>
+        </td>
+
+        <!-- Durée -->
+        <td>
+          <div class="duration">
+            <i class="fas fa-clock" style="color: #9b59b6;"></i>
+            {{calculateDuration(flight.departureTime, flight.arrivalTime)}}
+          </div>
+        </td>
+
+        <!-- Prix -->
+        <td class="price-cell">{{flight.price | number:'1.2-2'}}</td>
+
+        <!-- Sièges disponibles -->
+        <td>
+          <div class="seats-cell">
+            <i class="fas fa-chair" [ngStyle]="{'color': getSeatsColor(flight.availableSeats)}"></i>
+            <span [class]="getSeatsClass(flight.availableSeats)">
+                {{flight.availableSeats || 0}}
+              </span>
+          </div>
+        </td>
+
+        <!-- Type d'avion -->
+        <td>
+            <span class="aircraft-cell">
+              <i class="fas fa-plane"></i>
+              {{flight.aircraftType || 'A320'}}
+            </span>
+        </td>
+
+        <!-- Actions -->
+        <td class="actions-cell">
+          <div class="inline-actions">
+            <button class="action-btn edit-action" (click)="editFlight(flight.id)" matTooltip="Modifier le vol">
+              <i class="fas fa-edit"></i>
+              Modifier
+            </button>
+            <button class="action-btn delete-action" (click)="deleteFlight(flight.id)" matTooltip="Supprimer le vol">
+              <i class="fas fa-trash-alt"></i>
+              Supprimer
+            </button>
+          </div>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pied de page avec statistiques -->
+  <div class="admin-footer">
+    <div class="stats">
+      <div class="stat-item">
+        <i class="fas fa-plane" style="color: #3498db;"></i>
+        <span>Total: <span class="stat-value">{{flights.length}}</span> vols</span>
+      </div>
+      <div class="stat-item">
+        <i class="fas fa-chair" style="color: #27ae60;"></i>
+        <span>Sièges moyens: <span class="stat-value">{{getAverageSeats()}}</span></span>
+      </div>
+      <div class="stat-item">
+        <i class="fas fa-euro-sign" style="color: #9b59b6;"></i>
+        <span>Prix moyen: <span class="stat-value">€{{getAveragePrice() | number:'1.2-2'}}</span></span>
+      </div>
+    </div>
+
+    <div class="last-update">
+      <small style="color: #95a5a6;">
+        <i class="fas fa-sync-alt"></i>
+        Dernière mise à jour: {{getCurrentTime()}}
+      </small>
+    </div>
+  </div>
+</div>

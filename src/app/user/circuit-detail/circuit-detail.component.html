@@ -1,0 +1,395 @@
+<div class="circuit-detail-glass">
+  <!-- Header avec effet Glassmorphism -->
+  <header class="glass-header">
+    <div class="header-background">
+      <div class="background-image"></div>
+      <div class="background-overlay"></div>
+      <div class="floating-elements">
+        <div class="floating-element element-1">✈️</div>
+        <div class="floating-element element-2">🌍</div>
+        <div class="floating-element element-3">🏔️</div>
+        <div class="floating-element element-4">⭐</div>
+      </div>
+    </div>
+
+    <div class="header-content">
+      <!-- Navigation transparente -->
+      <nav class="glass-nav">
+        <div class="nav-brand" (click)="goBack()">
+          <div class="brand-logo">←</div>
+          <span class="brand-text">Retour</span>
+        </div>
+        <div class="nav-actions">
+          <a routerLink="/circuits" class="nav-link">
+            <span class="nav-icon">🗺️</span>
+            Circuits
+          </a>
+          <a routerLink="/ai-suggestions" class="nav-link">
+            <span class="nav-icon">🤖</span>
+            IA Voyage
+          </a>
+          <button class="glass-btn primary" (click)="shareCircuit()">
+            <span class="btn-icon">📤</span>
+            Partager
+          </button>
+        </div>
+      </nav>
+
+      <!-- Hero Section -->
+      <div class="hero-section">
+        <div class="hero-content">
+          <div class="search-context">
+            <div class="tag-group">
+        <span class="tag tag-primary" [ngClass]="getCircuitTypeClass()">
+          {{ getTagIcon(getCircuitTypeText()) }} {{ getCircuitTypeText() }}
+        </span>
+              <span class="tag tag-secondary">🎫 #{{ circuit.id }}</span>
+              <span class="tag tag-accent">📅 {{ circuit.duree }} jours</span>
+            </div>
+            <span class="context-label">DÉTAILS DU CIRCUIT</span>
+            <h1 class="hero-title">
+              {{ circuit.nom }}
+              <span class="title-accent">.</span>
+            </h1>
+            <p class="hero-subtitle">
+              <span class="highlight">{{ circuit.itineraires?.length || 0 }} étapes</span> •
+              <span class="highlight">{{ circuit.prix }}€ par personne</span> •
+              <span class="highlight">{{ getTotalCities() }} villes</span>
+            </p>
+          </div>
+          <!-- Circuit Stats -->
+          <div class="circuit-stats-glass">
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-icon">📍</div>
+                <div class="stat-content">
+                  <span class="stat-value">{{ circuit.itineraires?.length || 0 }}</span>
+                  <span class="stat-label">Étapes</span>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon">💰</div>
+                <div class="stat-content">
+                  <span class="stat-value">{{ circuit.prix }}€</span>
+                  <span class="stat-label">/personne</span>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon">🚗</div>
+                <div class="stat-content">
+                  <span class="stat-value">{{ getTotalDistance() }}</span>
+                  <span class="stat-label">km</span>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-content">
+                  <span class="stat-value">4-12</span>
+                  <span class="stat-label">voyageurs</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Loading/Error States -->
+  <ng-template #loadingOrError>
+    <div class="loading-error-container">
+      <div *ngIf="isLoading" class="loading-state-glass">
+        <div class="loading-content">
+          <div class="loading-spinner"></div>
+          <h3>Chargement des détails du circuit...</h3>
+          <p>Veuillez patienter</p>
+        </div>
+      </div>
+
+      <div *ngIf="error" class="error-state-glass">
+        <div class="error-content">
+          <div class="error-icon">⚠️</div>
+          <h3>{{ error }}</h3>
+          <p>Le circuit demandé n'a pas pu être chargé</p>
+          <button class="btn-back-glass" (click)="goBack()">
+            <span class="btn-icon">←</span>
+            Retour aux circuits
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <!-- Main Content -->
+  <main class="main-content" *ngIf="!isLoading && !error">
+    <!-- Grille principale -->
+    <div class="content-grid">
+      <!-- Colonne gauche -->
+      <div class="content-main">
+        <!-- Description -->
+        <section class="card-glass">
+          <div class="card-header">
+            <h2><span class="section-icon">📝</span> Description du circuit</h2>
+          </div>
+          <div class="card-body">
+            <div class="description-glass">
+              <p>{{ circuit.description }}</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Itinéraire détaillé -->
+        <section class="card-glass">
+          <div class="card-header">
+            <h2><span class="section-icon">🗺️</span> Itinéraire détaillé</h2>
+            <div class="days-nav-glass">
+              <div *ngFor="let day of getUniqueDays()"
+                   class="day-tab-glass"
+                   [class.active]="activeDay === day"
+                   (click)="activeDay = day">
+                <span class="day-number">Jour {{ day }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-body" *ngIf="getItinerariesForDay(activeDay).length > 0">
+            <div class="day-header-glass">
+              <div class="day-title">
+                <h3>Jour {{ activeDay }} : {{ getDayTitle(activeDay) }}</h3>
+                <div class="day-badge">{{ getItinerariesForDay(activeDay).length }} activités</div>
+              </div>
+            </div>
+
+            <div class="timeline-glass">
+              <div *ngFor="let itin of getItinerariesForDay(activeDay); let i = index" class="timeline-item-glass">
+                <div class="timeline-marker-glass">
+                  <div class="marker-circle-glass">
+                    {{ itin.ordre }}
+                  </div>
+                  <div class="marker-line-glass" *ngIf="i !== getItinerariesForDay(activeDay).length - 1"></div>
+                </div>
+
+                <div class="timeline-content-glass">
+                  <div class="activity-card-glass">
+                    <div class="activity-time-glass">
+                      <span class="time-badge">{{ getTimeForIndex(i) }}</span>
+                    </div>
+
+                    <div class="activity-details-glass">
+                      <div class="activity-header">
+                        <h4>{{ itin.lieu }}</h4>
+                        <div class="location">
+                          <span class="city-icon">🏙️</span>
+                          {{ itin.ville }}
+                        </div>
+                      </div>
+
+                      <p *ngIf="itin.description" class="activity-description">
+                        {{ itin.description }}
+                      </p>
+
+                      <div class="activity-tags-glass">
+                        <span *ngFor="let tag of getItineraryTags(itin)" class="tag-glass">
+                          <span class="tag-icon">{{ getTagIcon(tag) }}</span>
+                          {{ tag }}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Galerie -->
+        <!-- Galerie (version actuelle) -->
+        <section class="card-glass">
+          <div class="card-header">
+            <h2><span class="section-icon">📸</span> Galerie photos</h2>
+            <button class="view-all-btn-glass">Voir toutes les photos</button>
+          </div>
+
+          <div class="card-body">
+            <div class="gallery-glass">
+              <div class="main-photo-glass" [style.backgroundImage]="'url(' + getCircuitImage() + ')'">
+                <div class="photo-overlay-glass">
+                  <span class="photo-count">+{{ circuit.itineraires?.length || 0 }} photos</span>
+                </div>
+              </div>
+
+              <div class="photo-thumbnails-glass">
+                <div *ngFor="let i of [1,2,3]" class="thumbnail-glass">
+                  <div class="thumbnail-content">
+                    <span class="thumbnail-text">Photo {{ i }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Colonne droite -->
+      <div class="content-sidebar">
+        <!-- Réservation -->
+        <div class="card-glass booking-widget-glass">
+          <div class="card-header">
+            <h3>🎯 Réservez votre voyage</h3>
+            <span class="price-tag-glass">{{ circuit.prix }}€/personne</span>
+          </div>
+
+          <div class="card-body">
+            <div class="booking-summary-glass">
+              <div class="summary-item-glass">
+                <span class="label">Voyageurs</span>
+                <div class="travelers-selector">
+                  <button (click)="updateTravelers(-1)" [disabled]="bookingData.travelers <= 1">−</button>
+                  <span class="travelers-count">{{ bookingData.travelers }}</span>
+                  <button (click)="updateTravelers(1)" [disabled]="bookingData.travelers >= 10">+</button>
+                </div>
+              </div>
+              <div class="summary-item-glass">
+                <span class="label">Prix unitaire</span>
+                <span class="value">{{ circuit.prix }}€</span>
+              </div>
+              <div class="summary-total-glass">
+                <span class="label">Total</span>
+                <span class="total">{{ circuit.prix * bookingData.travelers }}€</span>
+              </div>
+            </div>
+
+            <button (click)="goToReservationPage()" class="book-button-glass glow-effect">
+              <span class="button-icon">🏷️</span>
+              <span class="button-text">Réserver maintenant</span>
+            </button>
+
+            <div class="booking-features-glass">
+              <div class="feature">
+                <span class="feature-icon">✅</span>
+                <span class="feature-text">Annulation gratuite</span>
+              </div>
+              <div class="feature">
+                <span class="feature-icon">✅</span>
+                <span class="feature-text">Meilleur prix garanti</span>
+              </div>
+              <div class="feature">
+                <span class="feature-icon">✅</span>
+                <span class="feature-text">Assistance 24/7</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Carte interactive -->
+        <div class="card-glass map-widget-glass">
+          <div class="card-header">
+            <h3>📍 Carte du parcours</h3>
+            <div class="map-controls-glass">
+              <button (click)="zoomIn()" title="Zoom +">➕</button>
+              <button (click)="zoomOut()" title="Zoom -">➖</button>
+              <button (click)="resetMapView()" title="Réinitialiser">🔄</button>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <div class="map-container-glass">
+              <div leaflet
+                   [leafletOptions]="mapOptions"
+                   [leafletLayers]="layers"
+                   (leafletMapReady)="onMapReady($event)"
+                   style="height: 250px; width: 100%; border-radius: 12px;">
+              </div>
+            </div>
+
+            <div class="map-stats-glass">
+              <div class="map-stat">
+                <span class="stat-icon">🚗</span>
+                <div>
+                  <span class="stat-value">{{ getTotalDistance() }} km</span>
+                  <span class="stat-label">Distance totale</span>
+                </div>
+              </div>
+              <div class="map-stat">
+                <span class="stat-icon">📍</span>
+                <div>
+                  <span class="stat-value">{{ getTotalCities() }}</span>
+                  <span class="stat-label">Villes visitées</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FAQ -->
+        <div class="card-glass faq-widget-glass">
+          <div class="card-header">
+            <h3>❓ Questions fréquentes</h3>
+          </div>
+
+          <div class="card-body">
+            <div class="faq-list-glass">
+              <div class="faq-item-glass" [class.active]="faqOpenStates[0]">
+                <div class="faq-question-glass" (click)="toggleFaq(0)">
+                  <span class="question-text">Quand dois-je réserver ce circuit ?</span>
+                  <span class="faq-toggle">{{ faqOpenStates[0] ? '−' : '+' }}</span>
+                </div>
+                <div *ngIf="faqOpenStates[0]" class="faq-answer-glass">
+                  <p>Nous recommandons de réserver au moins 30 jours à l'avance pour garantir la disponibilité, surtout en haute saison.</p>
+                </div>
+              </div>
+
+              <div class="faq-item-glass" [class.active]="faqOpenStates[1]">
+                <div class="faq-question-glass" (click)="toggleFaq(1)">
+                  <span class="question-text">Quelle est la politique d'annulation ?</span>
+                  <span class="faq-toggle">{{ faqOpenStates[1] ? '−' : '+' }}</span>
+                </div>
+                <div *ngIf="faqOpenStates[1]" class="faq-answer-glass">
+                  <p>Annulation gratuite jusqu'à 48 heures avant le départ. Remboursement à 50% entre 48h et 24h avant.</p>
+                </div>
+              </div>
+
+              <div class="faq-item-glass" [class.active]="faqOpenStates[2]">
+                <div class="faq-question-glass" (click)="toggleFaq(2)">
+                  <span class="question-text">Le circuit est-il adapté aux enfants ?</span>
+                  <span class="faq-toggle">{{ faqOpenStates[2] ? '−' : '+' }}</span>
+                </div>
+                <div *ngIf="faqOpenStates[2]" class="faq-answer-glass">
+                  <p>Ce circuit est adapté aux enfants à partir de 12 ans. Certaines activités peuvent ne pas convenir aux plus jeunes.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Informations pratiques -->
+        <div class="card-glass info-widget-glass">
+          <div class="card-header">
+            <h3>ℹ️ Informations pratiques</h3>
+          </div>
+
+          <div class="card-body">
+            <div class="info-list-glass">
+              <div class="info-item-glass">
+                <span class="info-icon">🎒</span>
+                <span class="info-text">1 valise + 1 sac à dos maximum</span>
+              </div>
+              <div class="info-item-glass">
+                <span class="info-icon">👕</span>
+                <span class="info-text">Tenue confortable recommandée</span>
+              </div>
+              <div class="info-item-glass">
+                <span class="info-icon">🌡️</span>
+                <span class="info-text">Climat : Tempéré à chaud</span>
+              </div>
+              <div class="info-item-glass">
+                <span class="info-icon">💳</span>
+                <span class="info-text">CB, Paypal, Virement acceptés</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>

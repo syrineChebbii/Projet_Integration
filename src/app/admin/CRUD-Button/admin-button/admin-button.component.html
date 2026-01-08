@@ -1,0 +1,147 @@
+<!-- admin/CRUD-Button/admin-button/admin-button.component.html -->
+<div *ngIf="router.url === '/admin' || router.url === '/admin/dashboard'">
+  <!-- Affiche le dashboard UNIQUEMENT sur la page d'accueil admin -->
+  <div class="admin-dashboard">
+    <div class="container">
+      <h1 class="dashboard-title">Tableau de bord Administrateur</h1>
+
+      <div class="dashboard-cards">
+        <!-- Carte pour la gestion des vols -->
+        <div class="dashboard-card" (click)="navigateTo('flights')">
+          <div class="card-icon">
+            <i class="fas fa-plane"></i>
+          </div>
+          <h3 class="card-title">Gestion des Vols</h3>
+          <p class="card-description">
+            Créer, modifier, supprimer et lister tous les vols disponibles
+          </p>
+          <div class="card-actions">
+            <span class="action-text">Accéder →</span>
+          </div>
+        </div>
+
+        <!-- Carte pour la gestion des utilisateurs -->
+        <div class="dashboard-card" (click)="navigateTo('users')">
+          <div class="card-icon">
+            <i class="fas fa-users"></i>
+          </div>
+          <h3 class="card-title">Gestion des Utilisateurs</h3>
+          <p class="card-description">
+            Gérer les comptes utilisateurs, les rôles et les permissions
+          </p>
+          <div class="card-actions">
+            <span class="action-text">Accéder →</span>
+          </div>
+        </div>
+
+        <!-- Vous pouvez ajouter d'autres cartes ici -->
+        <div class="dashboard-card" (click)="navigateTo('flights/new')">
+          <div class="card-icon">
+            <i class="fas fa-plus-circle"></i>
+          </div>
+          <h3 class="card-title">Créer un Nouveau Vol</h3>
+          <p class="card-description">
+            Ajouter un nouveau vol à la base de données
+          </p>
+          <div class="card-actions">
+            <span class="action-text">Créer →</span>
+          </div>
+        </div>
+        <div class="dashboard-card" (click)="navigateTo('circuits/add')">
+          <div class="card-icon">
+            <i class="fas fa-plus-circle"></i>
+          </div>
+          <h3 class="card-title">Créer un Nouveau Circuit</h3>
+          <p class="card-description">
+            Ajouter un nouveau circuit touristique à la base de données
+          </p>
+          <div class="card-actions">
+            <span class="action-text">Créer →</span>
+          </div>
+        </div>
+        <div class="dashboard-card" (click)="navigateTo('circuits')">
+          <div class="card-icon">
+            <i class="fas fa-map-marked-alt"></i>
+          </div>
+          <h3 class="card-title">Gestion des Circuits</h3>
+          <p class="card-description">
+            Créer, modifier, supprimer et lister tous les circuits touristiques
+          </p>
+          <div class="card-actions">
+            <span class="action-text">Accéder →</span>
+          </div>
+        </div>
+        <!-- Carte pour la gestion des hôtels -->
+        <div class="dashboard-card" (click)="navigateTo('hotels')">
+          <div class="card-icon">
+            <i class="fas fa-hotel"></i>
+          </div>
+          <h3 class="card-title">Gestion des Hôtels</h3>
+          <p class="card-description">
+            Créer, modifier, supprimer et lister tous les hôtels
+          </p>
+          <div class="card-actions">
+            <span class="action-text">Accéder →</span>
+          </div>
+        </div>
+
+        <!-- Carte pour ajouter un nouvel hôtel -->
+        <div class="dashboard-card" (click)="navigateTo('hotels/add')">
+          <div class="card-icon">
+            <i class="fas fa-plus-circle"></i>
+          </div>
+          <h3 class="card-title">Ajouter un Nouvel Hôtel</h3>
+          <p class="card-description">
+            Ajouter un nouvel hôtel à la base de données
+          </p>
+          <div class="card-actions">
+            <span class="action-text">Créer →</span>
+          </div>
+        </div>
+
+        <div class="dashboard-card" (click)="navigateTo('users/create')">
+          <div class="card-icon">
+            <i class="fas fa-user-plus"></i>
+          </div>
+          <h3 class="card-title">Créer un Nouvel Utilisateur</h3>
+          <p class="card-description">
+            Ajouter un nouvel utilisateur au système
+          </p>
+          <div class="card-actions">
+            <span class="action-text">Créer →</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Statistiques rapides -->
+      <div class="quick-stats">
+        <h2>Vue d'ensemble</h2>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <h4>Vols actifs</h4>
+            <p class="stat-value">0</p>
+            <small>À venir cette semaine</small>
+          </div>
+          <div class="stat-card">
+            <h4>Utilisateurs</h4>
+            <p class="stat-value">0</p>
+            <small>Total inscrits</small>
+          </div>
+          <div class="stat-card">
+            <h4>Réservations</h4>
+            <p class="stat-value">0</p>
+            <small>Ce mois-ci</small>
+          </div>
+          <div class="stat-card">
+            <h4>Taux d'occupation</h4>
+            <p class="stat-value">0%</p>
+            <small>Moyenne des vols</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Router outlet pour afficher les composants enfants -->
+<router-outlet *ngIf="router.url !== '/admin' && router.url !== '/admin/dashboard'"></router-outlet>

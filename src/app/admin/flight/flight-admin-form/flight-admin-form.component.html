@@ -1,0 +1,270 @@
+<div class="flight-form-container">
+  <!-- En-tête -->
+  <div class="form-header">
+    <h2>
+      <i class="fas fa-plane"></i>
+      {{ isEdit ? 'Modifier le vol' : 'Nouveau vol' }}
+    </h2>
+    <button class="back-btn" type="button" (click)="goBack()">
+      <i class="fas fa-arrow-left"></i>
+      Retour
+    </button>
+  </div>
+
+  <!-- Carte du formulaire -->
+  <div class="form-card">
+    <form (ngSubmit)="save()" #flightForm="ngForm">
+
+      <!-- Section: Informations du vol -->
+      <div class="section-title">
+        <i class="fas fa-info-circle"></i>
+        Informations du vol
+      </div>
+
+      <div class="form-grid">
+        <!-- Numéro de vol -->
+        <div class="form-group">
+          <label class="form-label">
+            <i class="fas fa-hashtag"></i>
+            Numéro de vol
+            <span class="info-tooltip">
+              <i class="fas fa-info-circle"></i>
+              <span class="tooltip-text">Exemple: AF123, LH456, BA789</span>
+            </span>
+          </label>
+          <input
+            type="text"
+            class="form-input"
+            [(ngModel)]="flight.flightNumber"
+            name="flightNumber"
+            placeholder="AF1234"
+            required
+            #flightNumber="ngModel">
+          <div *ngIf="flightNumber.invalid && flightNumber.touched" class="error-message">
+            <i class="fas fa-exclamation-circle"></i>
+            Le numéro de vol est requis
+          </div>
+        </div>
+
+        <!-- Type d'avion -->
+        <div class="form-group">
+          <label class="form-label">
+            <i class="fas fa-plane"></i>
+            Type d'avion
+          </label>
+          <select
+            class="form-input"
+            [(ngModel)]="flight.aircraftType"
+            name="aircraftType">
+            <option value="">Sélectionnez un type</option>
+            <option value="A320">Airbus A320</option>
+            <option value="A321">Airbus A321</option>
+            <option value="B737">Boeing 737</option>
+            <option value="B777">Boeing 777</option>
+            <option value="A350">Airbus A350</option>
+            <option value="B787">Boeing 787</option>
+          </select>
+        </div>
+
+        <!-- Prix -->
+        <div class="form-group">
+          <label class="form-label">
+            <i class="fas fa-euro-sign"></i>
+            Prix (€)
+          </label>
+          <input
+            type="number"
+            class="form-input"
+            [(ngModel)]="flight.price"
+            name="price"
+            placeholder="299.99"
+            min="0"
+            step="0.01"
+            required
+            #price="ngModel">
+          <div *ngIf="price.invalid && price.touched" class="error-message">
+            <i class="fas fa-exclamation-circle"></i>
+            Le prix est requis
+          </div>
+        </div>
+
+        <!-- Sièges disponibles -->
+        <div class="form-group">
+          <label class="form-label">
+            <i class="fas fa-chair"></i>
+            Sièges disponibles
+          </label>
+          <input
+            type="number"
+            class="form-input"
+            [(ngModel)]="flight.availableSeats"
+            name="availableSeats"
+            placeholder="150"
+            min="1"
+            max="500"
+            required
+            #seats="ngModel">
+          <div *ngIf="seats.invalid && seats.touched" class="error-message">
+            <i class="fas fa-exclamation-circle"></i>
+            Nombre de sièges requis
+          </div>
+        </div>
+      </div>
+
+      <!-- Section: Dates et heures -->
+      <div class="section-title">
+        <i class="fas fa-clock"></i>
+        Dates et heures
+      </div>
+
+      <div class="form-row">
+        <!-- Départ -->
+        <div class="form-group">
+          <label class="form-label">
+            <i class="fas fa-plane-departure"></i>
+            Date et heure de départ
+          </label>
+          <input
+            type="datetime-local"
+            class="form-input"
+            [(ngModel)]="flight.departureTime"
+            name="departureTime"
+            required
+            #departure="ngModel">
+          <div *ngIf="departure.invalid && departure.touched" class="error-message">
+            <i class="fas fa-exclamation-circle"></i>
+            La date de départ est requise
+          </div>
+        </div>
+
+        <!-- Arrivée -->
+        <div class="form-group">
+          <label class="form-label">
+            <i class="fas fa-plane-arrival"></i>
+            Date et heure d'arrivée
+          </label>
+          <input
+            type="datetime-local"
+            class="form-input"
+            [(ngModel)]="flight.arrivalTime"
+            name="arrivalTime"
+            required
+            #arrival="ngModel">
+          <div *ngIf="arrival.invalid && arrival.touched" class="error-message">
+            <i class="fas fa-exclamation-circle"></i>
+            La date d'arrivée est requise
+          </div>
+        </div>
+      </div>
+
+      <!-- Section: Identifiants des relations -->
+      <div class="section-title">
+        <i class="fas fa-database"></i>
+        Relations
+      </div>
+
+      <div class="form-grid">
+        <!-- Airline ID -->
+        <div class="form-group">
+          <label class="form-label">
+            <i class="fas fa-building"></i>
+            ID de la compagnie aérienne
+            <span class="info-tooltip">
+              <i class="fas fa-info-circle"></i>
+              <span class="tooltip-text">ID de la compagnie dans la base de données</span>
+            </span>
+          </label>
+          <input
+            type="number"
+            class="form-input"
+            [(ngModel)]="flight.airlineId"
+            name="airlineId"
+            placeholder="1"
+            min="1"
+            required
+            #airlineId="ngModel">
+          <div *ngIf="airlineId.invalid && airlineId.touched" class="error-message">
+            <i class="fas fa-exclamation-circle"></i>
+            L'ID de la compagnie est requis
+          </div>
+        </div>
+
+        <!-- Aéroport de départ ID -->
+        <div class="form-group">
+          <label class="form-label">
+            <i class="fas fa-map-marker-alt"></i>
+            ID de l'aéroport de départ
+          </label>
+          <input
+            type="number"
+            class="form-input"
+            [(ngModel)]="flight.departureAirportId"
+            name="departureAirportId"
+            placeholder="1"
+            min="1"
+            required
+            #departureId="ngModel">
+          <div *ngIf="departureId.invalid && departureId.touched" class="error-message">
+            <i class="fas fa-exclamation-circle"></i>
+            L'ID de l'aéroport de départ est requis
+          </div>
+        </div>
+
+        <!-- Aéroport d'arrivée ID -->
+        <div class="form-group">
+          <label class="form-label">
+            <i class="fas fa-map-marker-alt"></i>
+            ID de l'aéroport d'arrivée
+          </label>
+          <input
+            type="number"
+            class="form-input"
+            [(ngModel)]="flight.arrivalAirportId"
+            name="arrivalAirportId"
+            placeholder="2"
+            min="1"
+            required
+            #arrivalId="ngModel">
+          <div *ngIf="arrivalId.invalid && arrivalId.touched" class="error-message">
+            <i class="fas fa-exclamation-circle"></i>
+            L'ID de l'aéroport d'arrivée est requis
+          </div>
+        </div>
+      </div>
+
+      <!-- Prévisualisation (optionnel) -->
+      <div class="preview-section" *ngIf="flight.flightNumber">
+        <div class="preview-title">
+          <i class="fas fa-eye"></i>
+          Aperçu
+        </div>
+        <div class="preview-content">
+          <div class="preview-item">
+            <div class="preview-label">Numéro de vol</div>
+            <div class="preview-value">{{ flight.flightNumber }}</div>
+          </div>
+          <div class="preview-item">
+            <div class="preview-label">Prix</div>
+            <div class="preview-value">{{ flight.price }} €</div>
+          </div>
+          <div class="preview-item">
+            <div class="preview-label">Sièges</div>
+            <div class="preview-value">{{ flight.availableSeats }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Boutons d'action -->
+      <div class="form-actions">
+        <button class="cancel-btn" type="button" (click)="goBack()">
+          <i class="fas fa-times"></i>
+          Annuler
+        </button>
+        <button class="submit-btn" type="submit" [disabled]="!flightForm.form.valid">
+          <i class="fas fa-save"></i>
+          {{ isEdit ? 'Mettre à jour' : 'Créer le vol' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -15,6 +15,7 @@ export interface User {
   motDePasse?: string; // pour l'inscription et login
 }
 export interface LoginResponse {
+
   email: string;
   role: string;
   token: string;
@@ -43,6 +44,9 @@ export class AuthService {
     return this.http.post<LoginResponse>(`${this.authUrl}/login`, { email, motDePasse }).pipe(
       tap(response => {
         this.storeAuthData(response);
+        this.getCurrentUser().subscribe(user => {
+          localStorage.setItem('currentUser', JSON.stringify(user));
+        })
       })
     );
   }
@@ -151,5 +155,21 @@ export class AuthService {
       'Authorization': `Bearer ${token}`,
       'Content-Type': 'application/json'
     });
+  }
+
+  private tokenKey = 'token';
+
+
+  isAuthenticated(): boolean {
+    return !!this.getToken();
+  }
+
+
+  // -------------------
+  // Récupérer l'ID de l'utilisateur courant
+  // -------------------
+  getUserId(): number | null {
+    const user = this.getCurrentUserFromStorage();
+    return user?.id ?? null;
   }
 }

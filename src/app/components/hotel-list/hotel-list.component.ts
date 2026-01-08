@@ -30,7 +30,7 @@ interface Hotel {
           <div class="background-image" [style.background-image]="'url(' + headerImage + ')'"></div>
           <div class="background-overlay"></div>
         </div>
-        
+
         <div class="header-content">
           <!-- Navigation transparente -->
           <nav class="glass-nav">
@@ -56,7 +56,7 @@ interface Hotel {
                   <span class="title-accent">.</span>
                 </h1>
               </div>
-              
+
               <div class="search-details">
                 <div class="detail-cards">
                   <div class="detail-card">
@@ -100,14 +100,14 @@ interface Hotel {
         <div class="filter-content">
           <div class="filter-main">
             <div class="filter-tabs">
-              <button class="filter-tab" 
+              <button class="filter-tab"
                       *ngFor="let filter of quickFilters"
                       [class.active]="filter.active"
                       (click)="toggleFilter(filter)">
                 {{filter.label}}
               </button>
             </div>
-            
+
             <div class="filter-controls">
               <div class="control-group">
                 <label>Trier par</label>
@@ -118,7 +118,7 @@ interface Hotel {
                   <option value="name">Ordre alphabétique</option>
                 </select>
               </div>
-              
+
               <div class="view-toggle">
                 <button class="view-option" [class.active]="viewMode === 'grid'" (click)="setViewMode('grid')">
                   <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor">
@@ -159,11 +159,11 @@ interface Hotel {
         </div>
 
         <!-- Hotels Grid -->
-        <div *ngIf="!isLoading && hotels.length > 0" 
+        <div *ngIf="!isLoading && hotels.length > 0"
              [class.grid-view]="viewMode === 'grid'"
              [class.list-view]="viewMode === 'list'"
              class="hotels-container">
-          
+
           <div *ngFor="let hotel of hotels; let i = index" class="hotel-item">
             <!-- Premium Badge -->
             <div class="premium-badge" *ngIf="hotel.rating >= 4.5">
@@ -180,7 +180,7 @@ interface Hotel {
                   <div class="media-overlay">
                     <button class="heart-btn">
                       <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                        <path d="M10 3.5L8.5 2.5C6.5 0.5 3 1 1.5 3.5C0.5 5.5 1 8 3 9.5L10 15L17 9.5C19 8 19.5 5.5 18.5 3.5C17 1 13.5 0.5 11.5 2.5L10 3.5Z" 
+                        <path d="M10 3.5L8.5 2.5C6.5 0.5 3 1 1.5 3.5C0.5 5.5 1 8 3 9.5L10 15L17 9.5C19 8 19.5 5.5 18.5 3.5C17 1 13.5 0.5 11.5 2.5L10 3.5Z"
                               stroke="currentColor" stroke-width="1.5" fill="none"/>
                       </svg>
                     </button>
@@ -712,7 +712,7 @@ interface Hotel {
 
     .glass-card:hover {
       transform: translateY(-8px);
-      box-shadow: 
+      box-shadow:
         0 20px 40px rgba(0, 0, 0, 0.3),
         0 0 0 1px rgba(255, 255, 255, 0.1);
     }
@@ -1163,7 +1163,7 @@ export class HotelListComponent implements OnInit {
 
   getHeaderImage(): string {
     const destination = this.searchParams.destination?.toLowerCase() || 'default';
-    
+
     const cityImages: {[key: string]: string} = {
       'rome': 'https://images.unsplash.com/photo-1552832230-c0197dd311b5?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80',
       'paris': 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?ixlib=rb-4.0.3&auto=format&fit=crop&w=2073&q=80',
@@ -1185,7 +1185,7 @@ export class HotelListComponent implements OnInit {
     this.hotels = [];
 
     const apiUrl = `http://localhost:8081/api/hotels?destination=${encodeURIComponent(this.searchParams.destination)}`;
-    
+
     this.http.get<Hotel[]>(apiUrl)
       .subscribe({
         next: (hotels) => {
@@ -1203,9 +1203,9 @@ export class HotelListComponent implements OnInit {
 
   sortHotels() {
     if (!this.hotels.length) return;
-    
+
     const hotelsCopy = [...this.hotels];
-    
+
     switch (this.sortBy) {
       case 'price':
         hotelsCopy.sort((a, b) => a.pricePerNight - b.pricePerNight);
@@ -1220,16 +1220,16 @@ export class HotelListComponent implements OnInit {
         hotelsCopy.sort((a, b) => a.name.localeCompare(b.name));
         break;
     }
-    
+
     this.hotels = hotelsCopy;
   }
 
   formatDate(dateString: string): string {
     if (!dateString) return '';
     const date = new Date(dateString);
-    return date.toLocaleDateString('fr-FR', { 
-      day: 'numeric', 
-      month: 'short' 
+    return date.toLocaleDateString('fr-FR', {
+      day: 'numeric',
+      month: 'short'
     });
   }
 
@@ -1246,8 +1246,38 @@ export class HotelListComponent implements OnInit {
   }
 
   viewHotelDetails(hotelId: number) {
-    this.router.navigate(['/hotel', hotelId], {
-      queryParams: this.searchParams
+    // Trouver l'hôtel sélectionné dans la liste
+    const selectedHotel = this.hotels.find(h => h.id === hotelId);
+
+    if (!selectedHotel) {
+      console.error('Hôtel non trouvé:', hotelId);
+      return;
+    }
+
+    console.log('Réservation pour l\'hôtel:', selectedHotel.name);
+
+    // Naviguer vers la page de réservation avec toutes les informations
+    this.router.navigate(['/reservation'], {
+      queryParams: {
+        // Paramètres de recherche existants
+        destination: this.searchParams.destination || '',
+        checkIn: this.searchParams.checkIn || '',
+        checkOut: this.searchParams.checkOut || '',
+        guests: this.searchParams.guests || 1,
+        rooms: this.searchParams.rooms || 1,
+
+        // Informations de l'hôtel sélectionné
+        hotelId: hotelId,
+        hotelName: selectedHotel.name,
+        hotelPrice: selectedHotel.pricePerNight,
+        hotelImage: selectedHotel.imageUrl,
+        hotelRating: selectedHotel.rating,
+        hotelAddress: selectedHotel.address,
+        hotelCity: selectedHotel.city,
+        hotelCountry: selectedHotel.country,
+        hotelAmenities: selectedHotel.amenities?.join(','),
+        hotelAvailableRooms: selectedHotel.availableRooms
+      }
     });
   }
 

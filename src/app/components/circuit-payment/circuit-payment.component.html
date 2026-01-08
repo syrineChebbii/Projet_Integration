@@ -1,0 +1,136 @@
+<!-- src/app/components/circuit-reservation/circuit-payment/circuit-payment.component.html -->
+<div class="payment-container">
+  <div class="payment-header">
+    <h1>Paiement sécurisé</h1>
+    <p>Finalisez votre réservation de circuit</p>
+  </div>
+
+  <div *ngIf="loading" class="loading">
+    <div class="spinner"></div>
+    <p>Chargement des détails du paiement...</p>
+  </div>
+
+  <div *ngIf="error" class="error-alert">
+    {{ error }}
+    <button class="btn-retry" (click)="processPayment()">Réessayer</button>
+  </div>
+
+  <div *ngIf="reservation && !loading" class="payment-content">
+    <!-- Résumé réservation -->
+    <div class="reservation-summary">
+      <h3>Récapitulatif de votre réservation</h3>
+      <div class="summary-card">
+        <div class="summary-header">
+          <span class="reservation-number">{{ reservation.reservationNumber }}</span>
+          <span class="status-badge" [class]="reservation.status.toLowerCase()">
+            {{ reservation.status }}
+          </span>
+        </div>
+
+        <div class="summary-body">
+          <div class="summary-row">
+            <div class="summary-item">
+              <strong>Circuit :</strong>
+              <span>{{ reservation.circuit.nom }}</span>
+            </div>
+            <div class="summary-item">
+              <strong>Date de départ :</strong>
+              <span>{{ reservation.departureDate | date:'dd/MM/yyyy' }}</span>
+            </div>
+          </div>
+
+          <div class="summary-row">
+            <div class="summary-item">
+              <strong>Participants :</strong>
+              <span>{{ reservation.participants }} personne(s)</span>
+            </div>
+            <div class="summary-item">
+              <strong>Durée :</strong>
+              <span>{{ reservation.duration }} jours</span>
+            </div>
+          </div>
+
+          <div class="summary-row">
+            <div class="summary-item">
+              <strong>Contact :</strong>
+              <span>{{ reservation.contactName }}</span>
+            </div>
+            <div class="summary-item">
+              <strong>Email :</strong>
+              <span>{{ reservation.contactEmail }}</span>
+            </div>
+          </div>
+
+          <div class="amount-summary">
+            <div class="amount-row">
+              <span>Total :</span>
+              <span>{{ reservation.totalPrice | currency:'EUR':'symbol' }}</span>
+            </div>
+            <div *ngIf="reservation.discountAmount > 0" class="amount-row discount">
+              <span>Réduction :</span>
+              <span>-{{ reservation.discountAmount | currency:'EUR':'symbol' }}</span>
+            </div>
+            <div class="amount-row final">
+              <strong>À payer :</strong>
+              <strong class="final-amount">{{ reservation.finalPrice | currency:'EUR':'symbol' }}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Paiement -->
+    <div class="payment-section">
+      <h3>Méthode de paiement</h3>
+
+      <div class="payment-methods">
+        <div class="payment-method selected">
+          <div class="method-icon">
+            <i class="fas fa-credit-card"></i>
+          </div>
+          <div class="method-info">
+            <h4>Carte bancaire</h4>
+            <p>Paiement sécurisé par Stripe</p>
+          </div>
+          <div class="method-check">
+            <i class="fas fa-check-circle"></i>
+          </div>
+        </div>
+
+        <div class="security-info">
+          <div class="security-item">
+            <i class="fas fa-lock"></i>
+            <span>Paiement 100% sécurisé</span>
+          </div>
+          <div class="security-item">
+            <i class="fas fa-shield-alt"></i>
+            <span>Protection des données</span>
+          </div>
+          <div class="security-item">
+            <i class="fas fa-credit-card"></i>
+            <span>Cryptage SSL</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="payment-actions">
+        <button type="button" class="btn-cancel" (click)="cancelPayment()">
+          <i class="fas fa-arrow-left"></i> Retour
+        </button>
+
+        <button type="button" class="btn-pay" (click)="processPayment()" [disabled]="loading">
+          {{ loading ? 'Traitement en cours...' : 'Payer maintenant' }}
+          <i class="fas fa-lock"></i>
+        </button>
+      </div>
+
+      <div class="payment-disclaimer">
+        <p>
+          <i class="fas fa-info-circle"></i>
+          En cliquant sur "Payer maintenant", vous serez redirigé vers une page de paiement sécurisée Stripe.
+          Aucune information bancaire n'est stockée sur nos serveurs.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

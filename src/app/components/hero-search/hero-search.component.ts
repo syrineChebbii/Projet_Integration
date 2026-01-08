@@ -2,11 +2,12 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule, Router } from '@angular/router';
+import { ChatbotComponent } from '../chatbot/chatbot.component';
 
 @Component({
   selector: 'app-hero-search',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, ChatbotComponent],
   template: `
     <div class="hero-search-container">
       <!-- Header avec effet Glassmorphism -->
@@ -21,7 +22,7 @@ import { RouterModule, Router } from '@angular/router';
             <div class="floating-element element-4">⭐</div>
           </div>
         </div>
-        
+
         <div class="header-content">
           <!-- Navigation transparente -->
           <nav class="glass-nav">
@@ -34,6 +35,11 @@ import { RouterModule, Router } from '@angular/router';
                 <span class="nav-icon">🏨</span>
                 Hôtels
               </a>
+              <a routerLink="/reclamation" class="nav-link">
+                <span class="nav-icon">⚠️</span>
+                Réclamation
+              </a>
+
               <a routerLink="/cars" class="nav-link">
                 <span class="nav-icon">🚗</span>
                 Voitures
@@ -62,7 +68,7 @@ import { RouterModule, Router } from '@angular/router';
                 </h1>
                 <p class="hero-subtitle">Trouvez les <span class="highlight">meilleurs vols</span> aux <span class="highlight">prix les plus bas</span> vers toutes les destinations</p>
               </div>
-              
+
               <!-- Search Form -->
               <div class="search-form-glass">
                 <div class="form-header">
@@ -75,8 +81,8 @@ import { RouterModule, Router } from '@angular/router';
 
                 <!-- Navigation Tabs -->
                 <div class="service-tabs-glass">
-                  <button 
-                    *ngFor="let tab of tabs" 
+                  <button
+                    *ngFor="let tab of tabs"
                     [class.active]="activeTab === tab.id"
                     (click)="onTabClick(tab.id)"
                     class="tab-btn-glass">
@@ -148,9 +154,9 @@ import { RouterModule, Router } from '@angular/router';
                     <label class="form-label">📅 Date de départ</label>
                     <div class="input-with-icon">
                       <span class="input-icon">📅</span>
-                      <input 
-                        type="date" 
-                        [(ngModel)]="search.departureDate" 
+                      <input
+                        type="date"
+                        [(ngModel)]="search.departureDate"
                         [min]="today"
                         class="glass-input"
                       >
@@ -161,10 +167,10 @@ import { RouterModule, Router } from '@angular/router';
                     <label class="form-label">📅 Date de retour</label>
                     <div class="input-with-icon">
                       <span class="input-icon">🔄</span>
-                      <input 
-                        type="date" 
-                        [(ngModel)]="search.returnDate" 
-                        [disabled]="!searchOptions.roundTrip" 
+                      <input
+                        type="date"
+                        [(ngModel)]="search.returnDate"
+                        [disabled]="!searchOptions.roundTrip"
                         [min]="search.departureDate || today"
                         class="glass-input"
                       >
@@ -188,10 +194,10 @@ import { RouterModule, Router } from '@angular/router';
 
                   <!-- Search Button -->
                   <div class="form-group full-width">
-                    <button 
-                      class="cta-button search-btn glow-effect" 
+                    <button
+                      class="cta-button search-btn glow-effect"
                       (click)="onSearch()"
-                      [routerLink]="['/flights']" 
+                      [routerLink]="['/flights']"
                       [queryParams]="getSearchQueryParams()"
                       [disabled]="!isSearchValid()"
                       [class.disabled]="!isSearchValid()">
@@ -215,8 +221,8 @@ import { RouterModule, Router } from '@angular/router';
                 <div *ngIf="activeTab !== 'flight'" class="service-message-glass">
                   <h3>Service {{getActiveTabLabel()}}</h3>
                   <p>Cliquez sur le bouton ci-dessous pour accéder à la recherche {{getActiveTabLabel().toLowerCase()}}</p>
-                  <button 
-                    class="cta-button service-btn" 
+                  <button
+                    class="cta-button service-btn"
                     (click)="navigateToService()">
                     <span class="btn-content">
                       <span class="btn-icon">🔍</span>
@@ -260,7 +266,7 @@ import { RouterModule, Router } from '@angular/router';
           </h2>
           <p class="section-subtitle">Découvrez nos destinations les plus recherchées</p>
         </div>
-        
+
         <div class="destinations-grid">
           <div class="destination-card-glass" (click)="selectDestination('Paris')">
             <div class="destination-image paris"></div>
@@ -287,7 +293,7 @@ import { RouterModule, Router } from '@angular/router';
               </div>
             </div>
           </div>
-          
+
           <div class="destination-card-glass" (click)="selectDestination('New York')">
             <div class="destination-image newyork"></div>
             <div class="destination-overlay"></div>
@@ -313,7 +319,7 @@ import { RouterModule, Router } from '@angular/router';
               </div>
             </div>
           </div>
-          
+
           <div class="destination-card-glass" (click)="selectDestination('Tokyo')">
             <div class="destination-image tokyo"></div>
             <div class="destination-overlay"></div>
@@ -339,7 +345,7 @@ import { RouterModule, Router } from '@angular/router';
               </div>
             </div>
           </div>
-          
+
           <div class="destination-card-glass" (click)="selectDestination('Dubai')">
             <div class="destination-image dubai"></div>
             <div class="destination-overlay"></div>
@@ -377,10 +383,10 @@ import { RouterModule, Router } from '@angular/router';
           </h2>
           <p class="section-subtitle">Découvrez des endroits exceptionnels recommandés spécialement pour vous</p>
         </div>
-        
+
         <div class="places-grid-glass">
-          <div 
-            class="place-card-glass" 
+          <div
+            class="place-card-glass"
             *ngFor="let place of recommendedPlaces"
             [routerLink]="['/place', place.id]"
           >
@@ -446,6 +452,9 @@ import { RouterModule, Router } from '@angular/router';
           </div>
         </div>
       </div>
+
+      <!-- Chatbot IA -->
+      <app-chatbot></app-chatbot>
     </div>
   `,
   styles: [`
@@ -1125,7 +1134,7 @@ import { RouterModule, Router } from '@angular/router';
 
     .destination-card-glass:hover {
       transform: translateY(-8px);
-      box-shadow: 
+      box-shadow:
         0 20px 40px rgba(0, 0, 0, 0.3),
         0 0 0 1px rgba(255, 255, 255, 0.1);
     }
@@ -1435,9 +1444,10 @@ import { RouterModule, Router } from '@angular/router';
     }
 
     .services-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      display: flex;
+      justify-content: center;
       gap: 25px;
+      flex-wrap: wrap;
     }
 
     .service-card {
@@ -1449,6 +1459,9 @@ import { RouterModule, Router } from '@angular/router';
       text-align: center;
       cursor: pointer;
       transition: all 0.3s ease;
+      flex: 1;
+      min-width: 200px;
+      max-width: 250px;
     }
 
     .service-card:hover {
@@ -1581,7 +1594,7 @@ import { RouterModule, Router } from '@angular/router';
 })
 export class HeroSearchComponent {
   activeTab = 'flight';
-  
+
   tabs = [
     { id: 'flight', label: '✈️ Vol' },
     { id: 'hotel', label: '🏨 Hôtel' },
@@ -1668,7 +1681,7 @@ export class HeroSearchComponent {
       name: 'Armée de terre cuite',
       rating: '4.7',
       reviews: '128 791',
-      categories: 'Bâtiments historiques - Musées', 
+      categories: 'Bâtiments historiques - Musées',
       description: 'L\'armée de terre cuite est une collection de sculptures en terre cuite représentant les armées de Qin Shi Huang, le premier empereur de Chine.',
       address: 'Lintong District, Xi\'an, Shaanxi, Chine'
     },
@@ -1698,7 +1711,7 @@ export class HeroSearchComponent {
 
   onTabClick(tabId: string) {
     this.activeTab = tabId;
-    
+
     if (tabId === 'hotel') {
       this.router.navigate(['/hotel-search']);
     } else if (tabId === 'train') {
@@ -1757,10 +1770,10 @@ export class HeroSearchComponent {
   }
 
   isSearchValid(): boolean {
-    return !!this.search.from && 
-           !!this.search.to && 
-           !!this.search.departureDate && 
-           !!this.search.passengers;
+    return !!this.search.from &&
+      !!this.search.to &&
+      !!this.search.departureDate &&
+      !!this.search.passengers;
   }
 
   selectDestination(destination: string) {
@@ -1777,12 +1790,12 @@ export class HeroSearchComponent {
       this.search.from = 'CDG';
       this.search.to = 'DXB';
     }
-    
+
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     const nextWeek = new Date();
     nextWeek.setDate(nextWeek.getDate() + 8);
-    
+
     this.search.departureDate = tomorrow.toISOString().split('T')[0];
     this.search.returnDate = nextWeek.toISOString().split('T')[0];
   }

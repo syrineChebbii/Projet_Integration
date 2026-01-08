@@ -1,0 +1,290 @@
+<!-- circuit-form.component.html -->
+<div class="form-container">
+  <div class="header-card">
+    <h2>{{ isEditMode ? '🔄 Modifier' : '✨ Créer' }} un Circuit</h2>
+    <p class="subtitle">{{ isEditMode ? 'Mettez à jour les détails de votre circuit' : 'Concevez un nouveau circuit pour vos voyageurs' }}</p>
+  </div>
+
+  <form [formGroup]="circuitForm" (ngSubmit)="onSubmit()" class="circuit-form">
+
+    <!-- Informations Générales -->
+    <div class="form-section">
+      <div class="section-header">
+        <span class="section-icon">📋</span>
+        <h3>Informations Générales</h3>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">
+            <span class="label-icon">🏷️</span>
+            Nom du Circuit
+          </label>
+          <input
+            formControlName="nom"
+            class="form-input"
+            placeholder="Ex: Découverte des Alpes"
+            [class.error]="circuitForm.get('nom')?.invalid && circuitForm.get('nom')?.touched">
+          <div class="error-message" *ngIf="circuitForm.get('nom')?.invalid && circuitForm.get('nom')?.touched">
+            ⚠️ Le nom est requis
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            <span class="label-icon">⏱️</span>
+            Durée (jours)
+          </label>
+          <input
+            type="number"
+            formControlName="duree"
+            class="form-input"
+            min="1"
+            [class.error]="circuitForm.get('duree')?.invalid && circuitForm.get('duree')?.touched">
+          <div class="error-message" *ngIf="circuitForm.get('duree')?.invalid && circuitForm.get('duree')?.touched">
+            ⚠️ Durée minimale: 1 jour
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            <span class="label-icon">💰</span>
+            Prix (€)
+          </label>
+          <div class="price-input-container">
+            <input
+              type="number"
+              formControlName="prix"
+              class="form-input"
+              step="0.01"
+              min="0"
+              [class.error]="circuitForm.get('prix')?.invalid && circuitForm.get('prix')?.touched">
+            <span class="currency">€</span>
+          </div>
+          <div class="error-message" *ngIf="circuitForm.get('prix')?.invalid && circuitForm.get('prix')?.touched">
+            ⚠️ Prix invalide
+          </div>
+        </div>
+      </div>
+      <!-- Champ Type de Circuit -->
+      <div class="form-group">
+        <label class="form-label">
+          <span class="label-icon">🏷️</span>
+          Type de Circuit
+        </label>
+        <select
+          formControlName="typeCircuit"
+          class="form-input"
+          [class.error]="circuitForm.get('typeCircuit')?.invalid && circuitForm.get('typeCircuit')?.touched">
+          <option value="">-- Sélectionnez un type --</option>
+          <option value="CULTUREL">🎭 CULTUREL</option>
+          <option value="AVENTURE">🏔️ AVENTURE</option>
+          <option value="DETENTE">🏖️ DETENTE</option>
+        </select>
+        <div class="error-message" *ngIf="circuitForm.get('typeCircuit')?.invalid && circuitForm.get('typeCircuit')?.touched">
+          ⚠️ Le type de circuit est requis
+        </div>
+      </div>
+      <div class="form-group full-width">
+        <label class="form-label">
+          <span class="label-icon">📝</span>
+          Description
+        </label>
+        <textarea
+          formControlName="description"
+          class="form-textarea"
+          rows="4"
+          placeholder="Décrivez votre circuit, ses points forts, ce qu'il offre aux voyageurs..."
+          [class.error]="circuitForm.get('description')?.invalid && circuitForm.get('description')?.touched"></textarea>
+        <div class="error-message" *ngIf="circuitForm.get('description')?.invalid && circuitForm.get('description')?.touched">
+          ⚠️ La description est requise
+        </div>
+      </div>
+    </div>
+
+    <!-- Itinéraires -->
+    <div class="form-section" formArrayName="itineraires">
+      <div class="section-header">
+        <span class="section-icon">🗺️</span>
+        <h3>Itinéraires</h3>
+        <span class="badge">{{ itineraires.length }}</span>
+      </div>
+
+      <div class="hint">
+        💡 Définissez les étapes de votre circuit. Chaque étape doit avoir un jour d'arrivée.
+      </div>
+
+      <div class="itineraries-container">
+        <div *ngFor="let itin of itineraires.controls; let i = index; let isLast = last"
+             [formGroupName]="i"
+             class="itineraire-card">
+
+          <div class="itineraire-header">
+            <div class="step-indicator">
+              <div class="step-number">{{ i + 1 }}</div>
+              <div class="step-line" *ngIf="!isLast"></div>
+            </div>
+            <div class="itineraire-title">
+              <h4>Étape {{ i + 1 }}</h4>
+              <span class="day-badge" *ngIf="itin.get('jour')?.value">
+                📅 Jour {{ itin.get('jour')?.value }}
+              </span>
+            </div>
+            <button
+              type="button"
+              class="btn-delete"
+              (click)="removeItineraire(i)"
+              title="Supprimer cette étape"
+              *ngIf="itineraires.length > 1">
+              🗑️
+            </button>
+          </div>
+
+          <div class="itineraire-grid">
+            <!-- Jour -->
+            <div class="form-group">
+              <label class="form-label">
+                <span class="label-icon">📅</span>
+                Jour
+              </label>
+              <input
+                type="number"
+                formControlName="jour"
+                class="form-input"
+                min="1"
+                [max]="circuitForm.get('duree')?.value"
+                placeholder="Jour du circuit"
+                [class.error]="itin.get('jour')?.invalid && itin.get('jour')?.touched">
+              <div class="input-hint">Jour {{ itin.get('jour')?.value || '?' }} sur {{ circuitForm.get('duree')?.value || '?' }}</div>
+              <div class="error-message" *ngIf="itin.get('jour')?.invalid && itin.get('jour')?.touched">
+                ⚠️ Jour entre 1 et {{ circuitForm.get('duree')?.value }}
+              </div>
+            </div>
+
+            <!-- Ordre -->
+            <div class="form-group">
+              <label class="form-label">
+                <span class="label-icon">🔢</span>
+                Ordre de visite
+              </label>
+              <input
+                type="number"
+                formControlName="ordre"
+                class="form-input"
+                min="1"
+                placeholder="Ordre dans la journée"
+                [class.error]="itin.get('ordre')?.invalid && itin.get('ordre')?.touched">
+              <div class="error-message" *ngIf="itin.get('ordre')?.invalid && itin.get('ordre')?.touched">
+                ⚠️ Ordre invalide
+              </div>
+            </div>
+
+            <!-- Ville -->
+            <div class="form-group">
+              <label class="form-label">
+                <span class="label-icon">🏙️</span>
+                Ville
+              </label>
+              <input
+                formControlName="ville"
+                class="form-input"
+                placeholder="Ex: Paris, Rome..."
+                [class.error]="itin.get('ville')?.invalid && itin.get('ville')?.touched">
+              <div class="error-message" *ngIf="itin.get('ville')?.invalid && itin.get('ville')?.touched">
+                ⚠️ La ville est requise
+              </div>
+            </div>
+
+            <!-- Lieu -->
+            <div class="form-group">
+              <label class="form-label">
+                <span class="label-icon">📍</span>
+                Lieu spécifique
+              </label>
+              <input
+                formControlName="lieu"
+                class="form-input"
+                placeholder="Ex: Tour Eiffel, Colisée..."
+                [class.error]="itin.get('lieu')?.invalid && itin.get('lieu')?.touched">
+              <div class="error-message" *ngIf="itin.get('lieu')?.invalid && itin.get('lieu')?.touched">
+                ⚠️ Le lieu est requis
+              </div>
+            </div>
+          </div>
+
+          <!-- Description de l'itinéraire -->
+          <div class="form-group full-width">
+            <label class="form-label">
+              <span class="label-icon">📝</span>
+              Description de l'étape
+            </label>
+            <textarea
+              formControlName="description"
+              class="form-textarea"
+              rows="2"
+              placeholder="Décrivez cette étape (visite, activités, horaires...)"
+              [class.error]="itin.get('description')?.invalid && itin.get('description')?.touched"></textarea>
+            <div class="input-hint">Optionnel: détaillez ce que les voyageurs feront à cette étape</div>
+          </div>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="btn-add-itineraire"
+        (click)="addItineraire()">
+        <span class="btn-icon">+</span>
+        Ajouter une étape
+      </button>
+
+      <div class="itineraire-stats" *ngIf="itineraires.length > 0">
+        <div class="stat-item">
+          <span class="stat-icon">📅</span>
+          <span class="stat-text">Jours couverts: {{ getUniqueDays() }}/{{ circuitForm.get('duree')?.value || 0 }}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-icon">📍</span>
+          <span class="stat-text">Villes visitées: {{ getUniqueCities() }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="actions-section">
+      <button
+        type="button"
+        class="btn-secondary"
+        (click)="router.navigate(['/admin/circuits'])">
+        <span class="btn-icon">←</span>
+        Retour à la liste
+      </button>
+
+      <div class="actions-right">
+
+
+        <button
+          type="button"
+          class="btn-reset"
+          (click)="resetForm()"
+          [disabled]="isFormPristine">
+          <span class="btn-icon">↺</span>
+          Réinitialiser
+        </button>
+
+        <button
+          type="submit"
+          class="btn-primary"
+          [disabled]="circuitForm.invalid || isSubmitting"
+          [class.loading]="isSubmitting">
+          <span *ngIf="!isSubmitting">
+            {{ isEditMode ? '💾 Enregistrer' : '🚀 Créer le circuit' }}
+          </span>
+          <span *ngIf="isSubmitting" class="loading-text">
+            <span class="loading-spinner"></span>
+            {{ isEditMode ? 'Enregistrement...' : 'Création...' }}
+          </span>
+        </button>
+      </div>
+    </div>
+  </form>
+</div>

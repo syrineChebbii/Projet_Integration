@@ -1,0 +1,63 @@
+<form [formGroup]="preferencesForm" (ngSubmit)="onSubmit()">
+  <label>Budget max:</label>
+  <input type="number" formControlName="maxBudget">
+
+  <label>Date de début:</label>
+  <input type="date" formControlName="startDate">
+
+  <label>Date de fin:</label>
+  <input type="date" formControlName="endDate">
+
+  <label>Type de circuit:</label>
+  <select formControlName="circuitType">
+    <option *ngFor="let c of circuitTypes" [value]="c.value">{{ c.label }}</option>
+  </select>
+
+  <button type="submit" [disabled]="loading">Rechercher</button>
+</form>
+
+<div *ngIf="loading">Chargement...</div>
+
+<div *ngIf="suggestions.length">
+  <h3>🎯 {{ suggestions.length }} suggestion(s) trouvée(s)</h3>
+
+  <div *ngFor="let s of suggestions; let i = index" class="suggestion">
+    <h4>Option {{ i + 1 }} - Score: {{ s.score | number:'1.2-2' }}/10</h4>
+
+    <!-- Vol -->
+    <div *ngIf="s.flight">
+      <p><strong>✈️ Vol:</strong> {{ s.flight.flightNumber }}</p>
+      <p>De {{ s.flight.departureAirport?.city }} à {{ s.flight.arrivalAirport?.city }}</p>
+      <p>Compagnie: {{ s.flight.airline?.name }}</p>
+      <p>Prix: {{ s.flight.price | currency:'EUR' }}</p>
+    </div>
+
+    <!-- Hôtel -->
+    <div *ngIf="s.hotel">
+      <p><strong>🏨 Hôtel:</strong> {{ s.hotel.nom }}</p>
+      <p>Prix/nuit: {{ s.hotel.pricePerNight | currency:'EUR' }}</p>
+      <p *ngIf="s.hotel.rating">Note: {{ s.hotel.rating }}/5</p>
+      <p *ngIf="s.hotel.city">Ville: {{ s.hotel.city }}</p>
+    </div>
+
+    <!-- Circuit -->
+    <div *ngIf="s.circuit">
+      <p><strong>🗺️ Circuit:</strong> {{ s.circuit.nom }}</p>
+      <p>Type: {{ s.circuit.typeCircuit }} | Durée: {{ s.circuit.duree }} jours</p>
+      <p>Prix: {{ s.circuit.prix | currency:'EUR' }}</p>
+      <p>{{ s.circuit.description | slice:0:100 }}...</p>
+    </div>
+
+    <!-- Total -->
+    <div class="total">
+      <p><strong>💰 Total estimé:</strong>
+        {{ calculateTotal(s) | currency:'EUR' }}
+      </p>
+    </div>
+    <hr>
+  </div>
+</div>
+
+<div *ngIf="submitted && !loading && suggestions.length === 0">
+  <p>Aucun itinéraire trouvé avec ces critères.</p>
+</div>

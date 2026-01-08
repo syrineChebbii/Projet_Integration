@@ -1,45 +1,34 @@
-export interface Flight {
-  id?: number;
-  flightNumber: string;
-  airline: Airline;
-  departureAirport: Airport;
-  arrivalAirport: Airport;
-  departureTime: string;
-  arrivalTime: string;
-  durationMinutes: number;
-  price: number;
-  availableSeats: number;
-  aircraftType: string;
-  createdAt?: string;
-}
-
-export interface Airport {
-  id?: number;
-  code: string;
-  name: string;
-  city: string;
-  country: string;
-}
-
-export interface Airline {
-  id?: number;
-  name: string;
-  code: string;
-}
+import { Flight } from './flight.model';
 
 export interface Hotel {
-  nom: string;
-  pricePerNight: number;
+  id?: number;
+  nom: string;  // Votre backend utilise 'nom' pas 'name'
+  address?: string;
+  city?: string;
+  country?: string;
+  description?: string;
   rating?: number;
+  pricePerNight: number;
+  imageUrl?: string;
+  availableRooms?: number;
 }
 
 export interface Circuit {
+  id?: number;
   nom: string;
+  description: string;
   duree: number;
   prix: number;
-  itineraires: any[];
+  typeCircuit: 'CULTUREL' | 'AVENTURE' | 'DETENTE';
+  itineraires?: Array<{
+    id?: number;
+    ville: string;
+    lieu: string;
+    ordre: number;
+    jour: number;
+    description?: string;
+  }>;
 }
-
 export interface ItineraryOption {
   flight: Flight;
   hotel: Hotel;

@@ -1,0 +1,339 @@
+<div class="itinerary-container">
+  <!-- En-tête -->
+  <header class="itinerary-header">
+    <div class="header-content">
+      <div class="header-text">
+        <h1><i class="fas fa-route"></i> Planificateur d'Itinéraire</h1>
+        <p>Créez votre voyage personnalisé en quelques clics</p>
+      </div>
+      <button class="home-btn" (click)="goHome()">
+        <i class="fas fa-home"></i>
+        Accueil
+      </button>
+    </div>
+  </header>
+
+  <!-- Section de recherche -->
+  <div class="search-section">
+    <div class="search-card">
+      <h2><i class="fas fa-search"></i> Rechercher un itinéraire</h2>
+      <p>Remplissez les critères pour générer votre voyage idéal</p>
+
+      <div class="search-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="startDate">
+              <i class="fas fa-calendar-day"></i> Date de départ
+            </label>
+            <input
+              type="date"
+              id="startDate"
+              [(ngModel)]="startDate"
+              [min]="minDate"
+              class="form-control"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="endDate">
+              <i class="fas fa-calendar-check"></i> Date de retour
+            </label>
+            <input
+              type="date"
+              id="endDate"
+              [(ngModel)]="endDate"
+              [min]="startDate"
+              class="form-control"
+            >
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="typeCircuit">
+              <i class="fas fa-tags"></i> Type de voyage
+            </label>
+            <select
+              id="typeCircuit"
+              [(ngModel)]="typeCircuit"
+              class="form-control"
+            >
+              <option value="CULTUREL">🎭 Culturel</option>
+              <option value="AVENTURE">🏔️ Aventure</option>
+              <option value="DETENTE">🏖️ Détente</option>
+              <option value="GASTRONOMIQUE">🍴 Gastronomique</option>
+              <option value="NATURE">🌳 Nature</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="passengers">
+              <i class="fas fa-users"></i> Voyageurs
+            </label>
+            <select
+              id="passengers"
+              [(ngModel)]="passengers"
+              class="form-control"
+            >
+              <option value="1">1 personne</option>
+              <option value="2">2 personnes</option>
+              <option value="3">3 personnes</option>
+              <option value="4">4 personnes</option>
+              <option value="5">5+ personnes</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="budget">
+              <i class="fas fa-wallet"></i> Budget
+            </label>
+            <select
+              id="budget"
+              [(ngModel)]="budget"
+              class="form-control"
+            >
+              <option value="economique">💰 Économique</option>
+              <option value="moyen">💸 Moyen</option>
+              <option value="comfort">💎 Confort</option>
+              <option value="luxe">👑 Luxe</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>&nbsp;</label>
+            <button class="search-btn" (click)="searchItinerary()">
+              <i class="fas fa-paper-plane"></i>
+              Générer l'itinéraire
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section des résultats -->
+  <div class="results-section" *ngIf="itinerary">
+    <div class="results-card">
+      <div class="results-header">
+        <h2><i class="fas fa-map-marked-alt"></i> Votre Itinéraire</h2>
+        <div class="results-summary">
+          <span class="summary-item">
+            <i class="fas fa-calendar-alt"></i>
+            {{ calculateDuration() }} jours
+          </span>
+          <span class="summary-item">
+            <i class="fas fa-map-marker-alt"></i>
+            {{ itinerary.lieux?.length || 0 }} destinations
+          </span>
+          <span class="summary-item">
+            <i class="fas fa-tag"></i>
+            {{ typeCircuit | titlecase }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Carte de l'itinéraire (optionnel) -->
+      <div class="itinerary-map-placeholder">
+        <i class="fas fa-globe-europe"></i>
+        <p>Carte interactive de votre itinéraire</p>
+      </div>
+
+      <!-- Timeline de l'itinéraire -->
+      <div class="itinerary-timeline">
+        <div class="timeline-header">
+          <h3><i class="fas fa-route"></i> Programme détaillé</h3>
+          <p class="timeline-dates">
+            Du {{ formatDisplayDate(startDate) }} au {{ formatDisplayDate(endDate) }}
+          </p>
+        </div>
+
+        <!-- Si l'itinéraire a des journées organisées -->
+        <div *ngIf="itinerary.journees" class="days-container">
+          <div *ngFor="let journee of itinerary.journees" class="day-card">
+            <div class="day-header">
+              <div class="day-number">
+                <span>Jour {{ journee.numeroJour }}</span>
+              </div>
+              <div class="day-theme">{{ journee.theme || 'Exploration' }}</div>
+            </div>
+
+            <div class="day-content">
+              <div *ngFor="let lieu of journee.lieux; let i = index" class="activity-item">
+                <div class="activity-marker">
+                  <div class="marker-icon">
+                    <i class="fas" [ngClass]="getActivityIcon(i)"></i>
+                  </div>
+                  <div class="marker-line" *ngIf="i < journee.lieux.length - 1"></div>
+                </div>
+
+                <div class="activity-details">
+                  <div class="activity-title">
+                    <h4>{{ lieu }}</h4>
+                    <span class="activity-time">
+                      <i class="fas fa-clock"></i>
+                      {{ getSuggestedTime(i) }}
+                    </span>
+                  </div>
+                  <p class="activity-description">
+                    {{ getDescriptionForLieu(lieu) }}
+                  </p>
+                  <div class="activity-tags">
+                    <span class="tag" *ngFor="let tag of getTagsForLieu(lieu)">
+                      <i class="fas fa-hashtag"></i> {{ tag }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Si l'itinéraire a seulement une liste de lieux -->
+        <div *ngIf="!itinerary.journees && itinerary.lieux" class="simple-itinerary">
+          <div *ngFor="let lieu of itinerary.lieux; let i = index" class="destination-item">
+            <div class="destination-index">
+              <span>{{ i + 1 }}</span>
+            </div>
+            <div class="destination-content">
+              <div class="destination-header">
+                <h4>{{ lieu }}</h4>
+                <span class="destination-day">
+                  <i class="fas fa-calendar-day"></i>
+                  Jour {{ getDayForLieu(lieu, i) }}
+                </span>
+              </div>
+              <p class="destination-description">
+                {{ getDescriptionForLieu(lieu) }}
+              </p>
+              <div class="destination-info">
+                <span class="info-item">
+                  <i class="fas fa-clock"></i>
+                  {{ getSuggestedTime(i) }}
+                </span>
+                <span class="info-item">
+                  <i class="fas fa-hiking"></i>
+                  {{ getActivityType(i) }}
+                </span>
+                <span class="info-item">
+                  <i class="fas fa-euro-sign"></i>
+                  {{ getEstimatedCost(i) }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Résumé du voyage -->
+        <div class="itinerary-summary">
+          <h4><i class="fas fa-chart-pie"></i> Résumé de votre voyage</h4>
+          <div class="summary-grid">
+            <div class="summary-card">
+              <div class="summary-icon">
+                <i class="fas fa-walking"></i>
+              </div>
+              <div class="summary-text">
+                <div class="summary-value">{{ itinerary.lieux?.length || 0 }}</div>
+                <div class="summary-label">Activités</div>
+              </div>
+            </div>
+
+            <div class="summary-card">
+              <div class="summary-icon">
+                <i class="fas fa-hotel"></i>
+              </div>
+              <div class="summary-text">
+                <div class="summary-value">{{ calculateNights() }}</div>
+                <div class="summary-label">Nuits</div>
+              </div>
+            </div>
+
+            <div class="summary-card">
+              <div class="summary-icon">
+                <i class="fas fa-utensils"></i>
+              </div>
+              <div class="summary-text">
+                <div class="summary-value">{{ calculateMeals() }}</div>
+                <div class="summary-label">Repas inclus</div>
+              </div>
+            </div>
+
+            <div class="summary-card">
+              <div class="summary-icon">
+                <i class="fas fa-car"></i>
+              </div>
+              <div class="summary-text">
+                <div class="summary-value">{{ getTransportType() }}</div>
+                <div class="summary-label">Transport</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="itinerary-actions">
+          <button class="action-btn save-btn">
+            <i class="fas fa-save"></i>
+            Sauvegarder
+          </button>
+          <button class="action-btn share-btn">
+            <i class="fas fa-share-alt"></i>
+            Partager
+          </button>
+          <button class="action-btn print-btn">
+            <i class="fas fa-print"></i>
+            Imprimer
+          </button>
+          <button class="action-btn customize-btn">
+            <i class="fas fa-edit"></i>
+            Personnaliser
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section d'attente/chargement -->
+  <div class="loading-section" *ngIf="!itinerary">
+    <div class="loading-card">
+      <div class="loading-content">
+        <div class="loading-spinner">
+          <i class="fas fa-compass fa-spin"></i>
+        </div>
+        <h3>Prêt à planifier votre aventure</h3>
+        <p>Remplissez le formulaire pour générer votre itinéraire personnalisé</p>
+
+        <!-- Suggestions -->
+        <div class="suggestions">
+          <h4><i class="fas fa-lightbulb"></i> Suggestions populaires</h4>
+          <div class="suggestion-cards">
+            <div class="suggestion-card" (click)="selectSuggestion('CULTUREL')">
+              <div class="suggestion-icon">
+                <i class="fas fa-landmark"></i>
+              </div>
+              <h5>Tour Culturel</h5>
+              <p>7 jours - Paris, Lyon, Marseille</p>
+            </div>
+
+            <div class="suggestion-card" (click)="selectSuggestion('AVENTURE')">
+              <div class="suggestion-icon">
+                <i class="fas fa-mountain"></i>
+              </div>
+              <h5>Weekend Aventure</h5>
+              <p>3 jours - Alpes, randonnées</p>
+            </div>
+
+            <div class="suggestion-card" (click)="selectSuggestion('DETENTE')">
+              <div class="suggestion-icon">
+                <i class="fas fa-umbrella-beach"></i>
+              </div>
+              <h5>Échappée Belle</h5>
+              <p>5 jours - Côte d'Azur</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

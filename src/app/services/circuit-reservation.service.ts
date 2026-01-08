@@ -3,6 +3,30 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
+// src/app/services/circuit-reservation.service.ts (ajouter à la fin)
+
+
+// Mettez à jour l'interface Circuit pour inclure les itinéraires
+export interface Circuit {
+  id: number;
+  nom: string;
+  description: string;
+  duree: number;
+  prix: number;
+  typeCircuit: string;
+  itineraires?: Itineraire[]; // Ajoutez ceci
+}
+export interface Itineraire {
+  id?: number;
+  jour: number;
+  ordre: number;
+  lieu: string;
+  description?: string;
+  ville?: string;
+  heureDebut?: string;
+  heureFin?: string;
+  circuit?: Circuit;
+}
 export interface CircuitReservationRequest {
   circuitId: number;
   departureDate: string;
@@ -15,6 +39,7 @@ export interface CircuitReservationRequest {
   promoCode?: string;
   participantsList: ParticipantInfo[];
 }
+
 
 export interface ParticipantInfo {
   firstName: string;
@@ -69,15 +94,7 @@ export interface CircuitReservationSummary {
   contactEmail: string;
 }
 
-export interface Circuit {
-  id: number;
-  nom: string;
-  description: string;
-  duree: number;
-  prix: number;
-  typeCircuit: string;
-  itineraires?: any[];
-}
+
 
 export interface StripeCheckoutRequest {
   amount: number;
@@ -103,8 +120,8 @@ export interface StripeCheckoutResponse {
   providedIn: 'root'
 })
 export class CircuitReservationService {
-  private apiUrl = 'http://localhost:8080/api';
-  private circuitApiUrl = 'http://localhost:8080/api/admin/circuits';
+  private apiUrl = 'http://localhost:8081/api';
+  private circuitApiUrl = 'http://localhost:8081/api/admin/circuits';
 
   constructor(private http: HttpClient) {}
 
