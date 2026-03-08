@@ -1,0 +1,231 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap');
+
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-display: 'Playfair Display', Georgia, serif;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Animations personnalisées */
+  --animate-fade-in: fadeIn 0.5s ease-in-out forwards;
+  --animate-slide-in: slideIn 0.4s ease-out forwards;
+  --animate-scale-in: scaleIn 0.3s ease-out forwards;
+}
+
+@layer base {
+  :root {
+    --radius: 0.5rem;
+
+    --background: hsl(0 0% 100%);
+    --foreground: hsl(0 0% 18%);
+
+    --card: hsl(0 0% 98%);
+    --card-foreground: hsl(0 0% 18%);
+
+    --popover: hsl(0 0% 100%);
+    --popover-foreground: hsl(0 0% 18%);
+
+    --primary: hsl(0 65% 33%);
+    --primary-foreground: hsl(0 0% 100%);
+
+    --secondary: hsl(15 10% 96%);
+    --secondary-foreground: hsl(0 0% 18%);
+
+    --muted: hsl(15 8% 93%);
+    --muted-foreground: hsl(0 0% 40%);
+
+    --accent: hsl(42 55% 54%);
+    --accent-foreground: hsl(0 0% 100%);
+
+    --destructive: hsl(0 72% 55%);
+    --destructive-foreground: hsl(0 0% 100%);
+
+    --success: hsl(134 40% 45%);
+    --success-foreground: hsl(0 0% 100%);
+
+    --border: hsl(0 0% 90%);
+    --input: hsl(0 0% 90%);
+    --ring: hsl(0 65% 33%);
+
+    /* ── Sidebar bordeaux ── */
+    --sidebar: hsl(345 65% 20%);
+    --sidebar-foreground: hsl(0 0% 96%);
+    --sidebar-primary: hsl(345 65% 20%);
+    --sidebar-primary-foreground: hsl(0 0% 100%);
+    --sidebar-accent: hsl(345 50% 30%);
+    --sidebar-accent-foreground: hsl(0 0% 100%);
+    --sidebar-border: hsl(345 40% 30%);
+    --sidebar-ring: hsl(42 55% 60%);
+
+    --gradient-primary: linear-gradient(135deg, hsl(0 65% 33%), hsl(0 65% 45%));
+    --gradient-accent: linear-gradient(135deg, hsl(42 55% 54%), hsl(42 65% 64%));
+    --shadow-elegant: 0 4px 24px hsl(0 0% 0% / 0.08);
+    --shadow-card: 0 1px 3px hsl(0 0% 0% / 0.05), 0 1px 2px hsl(0 0% 0% / 0.03);
+  }
+
+  .dark {
+    --background: hsl(0 0% 7%);
+    --foreground: hsl(0 0% 96%);
+    --card: hsl(0 0% 10%);
+    --card-foreground: hsl(0 0% 96%);
+    --popover: hsl(0 0% 10%);
+    --popover-foreground: hsl(0 0% 96%);
+    --primary: hsl(0 60% 40%);
+    --primary-foreground: hsl(0 0% 100%);
+    --secondary: hsl(0 0% 14%);
+    --secondary-foreground: hsl(0 0% 90%);
+    --muted: hsl(0 0% 16%);
+    --muted-foreground: hsl(0 0% 55%);
+    --accent: hsl(42 55% 54%);
+    --accent-foreground: hsl(0 0% 100%);
+    --destructive: hsl(0 72% 55%);
+    --destructive-foreground: hsl(0 0% 100%);
+    --border: hsl(0 0% 18%);
+    --input: hsl(0 0% 18%);
+    --ring: hsl(0 60% 40%);
+
+    /* ── Sidebar bordeaux (dark) ── */
+    --sidebar: hsl(345 60% 15%);
+    --sidebar-foreground: hsl(0 0% 96%);
+    --sidebar-primary: hsl(345 60% 15%);
+    --sidebar-primary-foreground: hsl(0 0% 100%);
+    --sidebar-accent: hsl(345 45% 25%);
+    --sidebar-accent-foreground: hsl(0 0% 90%);
+    --sidebar-border: hsl(345 35% 25%);
+    --sidebar-ring: hsl(42 55% 60%);
+  }
+
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(-10px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@layer utilities {
+  .font-display {
+    font-family: 'Playfair Display', Georgia, serif;
+  }
+
+  .gradient-text {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .gradient-accent-text {
+    background: var(--gradient-accent);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .shadow-elegant {
+    box-shadow: var(--shadow-elegant);
+  }
+
+  .shadow-card {
+    box-shadow: var(--shadow-card);
+  }
+
+  .glow-primary {
+    box-shadow: 0 0 20px hsl(0 65% 33% / 0.3);
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  .animate-fade-in {
+    animation: fadeIn 0.5s ease-in-out forwards;
+    opacity: 0;
+  }
+
+  .animate-slide-in {
+    animation: slideIn 0.4s ease-out forwards;
+    opacity: 0;
+  }
+
+  .animate-scale-in {
+    animation: scaleIn 0.3s ease-out forwards;
+    opacity: 0;
+  }
+}
